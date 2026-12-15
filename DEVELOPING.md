@@ -60,7 +60,7 @@ To add or update a dependency:
 
 `nixosModules.default` adds `services.pastry`: the server as a hardened systemd service behind Caddy, which gets a certificate from Let's Encrypt and keeps no access log. The master token and S3 credentials are paths to files on the server, such as agenix secrets.
 
-paste.landaire.net runs on the `apps` server, whose NixOS configuration and secrets are in `~/dev/apps`. That repository takes this one as a flake input. After a change here, update the input and deploy from there:
+paste.landaire.net runs on the `apps` server, whose NixOS configuration and secrets are in `~/dev/apps`. That repository takes `github:landaire/pastry` as a flake input. After pushing a change here, update the input and deploy from there:
 
 ```
 cd ~/dev/apps

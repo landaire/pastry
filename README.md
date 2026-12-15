@@ -40,7 +40,13 @@ The website at the server's address takes uploads too, once you unlock it with t
 
 ## Setup
 
-Log in once on each machine:
+Install `pastry` with [Nix](https://nixos.org):
+
+```
+nix profile install github:landaire/pastry
+```
+
+Then log in once on each machine:
 
 ```
 pastry login --server https://paste.landaire.net
