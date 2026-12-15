@@ -1,0 +1,14 @@
+---
+source: crates/pastry-client/src/client.rs
+expression: "results.join(\"\\n\")"
+---
+"https://paste.landaire.net" -> https://paste.landaire.net
+"https://paste.landaire.net/" -> https://paste.landaire.net
+"http://127.0.0.1:8080" -> http://127.0.0.1:8080
+"https://example.com/pastry/" -> https://example.com/pastry
+"http://" -> error: server URL "http://" is not an http:// or https:// URL with a host and no query or fragment
+"https:///path" -> error: server URL "https:///path" is not an http:// or https:// URL with a host and no query or fragment
+"ftp://example.com" -> error: server URL "ftp://example.com" is not an http:// or https:// URL with a host and no query or fragment
+"https://example.com/?a=1" -> error: server URL "https://example.com/?a=1" is not an http:// or https:// URL with a host and no query or fragment
+"https://example.com/#top" -> error: server URL "https://example.com/#top" is not an http:// or https:// URL with a host and no query or fragment
+"paste.landaire.net" -> error: server URL "paste.landaire.net" is not an http:// or https:// URL with a host and no query or fragment

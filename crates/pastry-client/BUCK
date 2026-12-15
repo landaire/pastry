@@ -1,0 +1,15 @@
+load("//build_defs:rust.bzl", "pastry_rust_library")
+
+pastry_rust_library(
+    name = "pastry-client",
+    crate = "pastry_client",
+    deps = [
+        "//crates/pastry-core:pastry-core",
+        "//third-party/rust:getrandom",
+        "//third-party/rust:rustls",
+        "//third-party/rust:serde",
+        "//third-party/rust:serde_json",
+        "//third-party/rust:thiserror",
+        "//third-party/rust:ureq",
+    ],
+)

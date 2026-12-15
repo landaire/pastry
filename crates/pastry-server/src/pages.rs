@@ -1,0 +1,369 @@
+use axum::http::StatusCode;
+use maud::DOCTYPE;
+use maud::Html;
+use maud::html;
+use pastry_core::PasteId;
+use pastry_core::PublicId;
+use pastry_core::Visibility;
+use pastry_core::field;
+
+use crate::devices::Device;
+use crate::devices::DeviceName;
+use crate::devices::UserCode;
+use crate::paste::FileKind;
+use crate::paste::FileRecord;
+use crate::paste::PasteRecord;
+use crate::view::FileView;
+use crate::view::TextMode;
+
+const INPUT: &str = "border border-neutral-700 bg-black px-2 py-1 text-neutral-200 placeholder:text-neutral-600 focus:border-green-500 focus:outline-none";
+const LINK: &str = "text-neutral-400 underline decoration-neutral-700 underline-offset-2 hover:text-green-400";
+const MUTED: &str = "text-neutral-500";
+const PANEL: &str = "border border-neutral-800";
+const BUTTON_LINK: &str = "text-neutral-500 underline decoration-neutral-700 underline-offset-2 hover:text-green-400";
+
+/// Style sheet addresses, which carry a content version for caching.
+pub struct Assets {
+    pub site_css: String,
+    pub highlight_css: String,
+}
+
+pub struct HomePage<'a> {
+    pub recent: &'a [(PublicId, PasteRecord)],
+    pub languages: &'a [&'a str],
+
+    /// Whether this browser holds a session, which unlocks the upload form.
+    pub signed_in: bool,
+
+    /// Devices allowed to upload, listed only for a browser with a session.
+    pub devices: &'a [Device],
+}
+
+/// The page that approves a device login.
+pub enum DevicePage<'a> {
+    /// The browser has no session yet. Unlocking returns to `return_to`.
+    SignIn { return_to: &'a str },
+
+    EnterCode,
+    Confirm { user_code: &'a UserCode, name: &'a DeviceName },
+    Unknown,
+    Decided { approved: bool },
+}
+
+pub struct PastePage<'a> {
+    pub id: PasteId,
+    pub record: &'a PasteRecord,
+    pub index: usize,
+    pub view: &'a FileView,
+    pub mode: TextMode,
+}
+
+pub fn view_path(id: PasteId, index: usize) -> String {
+    match index {
+        0 => format!("/{id}"),
+        _ => format!("/{id}/{index}"),
+    }
+}
+
+pub fn raw_path(id: PasteId, index: usize) -> String {
+    format!("/raw/{id}/{index}")
+}
+
+pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
+    let body = html! {
+        @if page.signed_in {
+            form method="post" action="/new" enctype="multipart/form-data" class="flex flex-col gap-2" {
+                div class="flex flex-wrap gap-2" {
+                    input class={ (INPUT) " min-w-0 flex-1" } type="text" name=(field::TITLE) placeholder="title";
+                    input class={ (INPUT) " min-w-0 flex-1" } type="text" name=(field::NAME) placeholder="file name, such as main.rs";
+                    input class={ (INPUT) " min-w-0 flex-1" } type="text" name=(field::LANGUAGE) list="languages" placeholder="language (detected)";
+                }
+                // The visibility precedes the text and files, as the server requires.
+                label class=(MUTED) {
+                    input class="mr-2 accent-green-500" type="checkbox" name=(field::VISIBILITY) value=(Visibility::Public.as_str());
+                    "public: numbered, listed below, and stored unencrypted"
+                }
+                datalist id="languages" {
+                    @for language in page.languages {
+                        option value=(language) {}
+                    }
+                }
+                textarea class={ (INPUT) " min-h-80 w-full resize-y" } name=(field::TEXT) rows="20" spellcheck="false" placeholder="paste text here" {}
+                div class="flex flex-wrap items-center gap-x-6 gap-y-2" {
+                    label class=(MUTED) {
+                        "files "
+                        input class="text-neutral-400 file:mr-2 file:border file:border-neutral-700 file:bg-black file:px-2 file:text-neutral-300" type="file" name=(field::FILE) multiple;
+                    }
+                    button class="border border-green-600 px-3 py-1 text-green-400 hover:bg-green-600 hover:text-black" type="submit" { "paste" }
+                }
+            }
+            form method="post" action="/logout" class="mt-2" {
+                button class=(BUTTON_LINK) type="submit" { "lock this browser" }
+            }
+
+            h2 class="mt-6 mb-2 text-neutral-200" { "devices" }
+            @if page.devices.is_empty() {
+                p class=(MUTED) { "none yet. Run `pastry login` on a machine to add it." }
+            }
+            ul {
+                @for device in page.devices {
+                    li class="flex flex-wrap items-baseline gap-x-4" {
+                        span class="text-neutral-200" { (device.name.as_str()) }
+                        span class=(MUTED) { "added " (device.created.strftime("%Y-%m-%d")) }
+                        span class=(MUTED) {
+                            @match device.last_used {
+                                Some(used) => { "last upload " (used.strftime("%Y-%m-%d %H:%M UTC")) }
+                                None => { "never used" }
+                            }
+                        }
+                        form method="post" action="/device/revoke" {
+                            input type="hidden" name="id" value=(device.id.get());
+                            button class=(BUTTON_LINK) type="submit" { "revoke" }
+                        }
+                    }
+                }
+            }
+        } @else {
+            (login_form("/"))
+            p class={ "mt-2 " (MUTED) } { "Unlocking needs the master token. Viewing a paste needs only its link." }
+        }
+
+        pre class={ (PANEL) " mt-6 p-3 " (MUTED) } {
+            "$ cat notes.txt | pastry\n"
+            "$ pastry main.rs README.md screenshot.png\n"
+            "$ pastry --public --title 'build log' build.log"
+        }
+
+        h2 class="mt-6 mb-2 text-neutral-200" { "recent public pastes" }
+        @if page.recent.is_empty() {
+            p class=(MUTED) { "none yet" }
+        }
+        ul {
+            @for (id, record) in page.recent {
+                li class="flex flex-wrap gap-x-4" {
+                    a class=(LINK) href=(view_path(PasteId::Public(*id), 0)) { (id) }
+                    span class="text-neutral-200" { (title_or_first_name(record)) }
+                    span class=(MUTED) { (file_count(record.manifest.files.len())) }
+                    span class=(MUTED) { (record.created.strftime("%Y-%m-%d %H:%M UTC")) }
+                }
+            }
+        }
+    };
+
+    layout(assets, "pastry", body)
+}
+
+pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
+    let id = page.id;
+    let record = page.record;
+    let file = &record.manifest.files[page.index];
+    let raw = raw_path(id, page.index);
+    let title = format!("{id} {}", title_or_first_name(record));
+
+    let body = html! {
+        div class="mb-3 flex flex-wrap gap-x-4" {
+            span class="text-green-400" { (id) }
+            @if let Some(title) = &record.manifest.title {
+                span class="text-neutral-100" { (title.as_str()) }
+            }
+            span class=(MUTED) { (record.created.strftime("%Y-%m-%d %H:%M UTC")) }
+            span class=(MUTED) { (if id.is_public() { "public" } else { "private" }) }
+            span class=(MUTED) { (file_count(record.manifest.files.len())) }
+        }
+
+        @if record.manifest.files.len() > 1 {
+            nav class="flex flex-wrap border-b border-neutral-800" {
+                @for (index, other) in record.manifest.files.iter().enumerate() {
+                    @if index == page.index {
+                        span class="bg-neutral-300 px-2 text-black" { (file_label(other, index)) }
+                    } @else {
+                        a class="px-2 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100" href=(view_path(id, index)) { (file_label(other, index)) }
+                    }
+                }
+            }
+        }
+
+        div class={ "flex flex-wrap gap-x-4 py-1 " (MUTED) } {
+            span class="text-neutral-200" { (file_label(file, page.index)) }
+            @if let Some(language) = &file.language {
+                span { (language.as_str()) }
+            } @else if file.media_type.is_text() {
+                span { "plain text" }
+            } @else {
+                span { (file.media_type.as_str()) }
+            }
+            span { (file.size) }
+            @if let FileView::Code { lines, .. } = page.view {
+                span { (lines) " lines" }
+            }
+            span class="flex-1" {}
+            @if file.kind() == FileKind::Markdown {
+                @match page.mode {
+                    TextMode::Rendered => {
+                        a class=(LINK) href={ (view_path(id, page.index)) "?view=source" } { "source" }
+                    }
+                    TextMode::Source => {
+                        a class=(LINK) href=(view_path(id, page.index)) { "rendered" }
+                    }
+                }
+            }
+            a class=(LINK) href=(raw) { "raw" }
+            a class=(LINK) href={ (raw) "?download" } { "download" }
+        }
+
+        @match page.view {
+            FileView::Code { html, lines } => {
+                div class={ (PANEL) " flex overflow-x-auto leading-5" } {
+                    pre class="select-none border-r border-neutral-800 px-2 text-right text-neutral-600" {
+                        @for number in 1..=*lines {
+                            a id={ "L" (number) } class="hover:text-neutral-300" href={ "#L" (number) } { (number) }
+                            "\n"
+                        }
+                    }
+                    pre class="flex-1 px-3" { code { (html) } }
+                }
+            }
+            FileView::Markdown { html } => {
+                article class={ (PANEL) " markdown px-4 py-3" } { (html) }
+            }
+            FileView::TooLarge => {
+                p class=(MUTED) { "This file is too large to show here. Use " a class=(LINK) href=(raw) { "raw" } "." }
+            }
+            FileView::Image => {
+                img class={ (PANEL) " max-w-full" } src=(raw) alt=(file_label(file, page.index));
+            }
+            FileView::Video => {
+                video class={ (PANEL) " max-h-[80vh] max-w-full" } src=(raw) controls preload="metadata" {}
+            }
+            FileView::Audio => {
+                audio class="w-full" src=(raw) controls preload="metadata" {}
+            }
+            FileView::Pdf => {
+                iframe class={ (PANEL) " h-[80vh] w-full" } src=(raw) title=(file_label(file, page.index)) {}
+            }
+            FileView::Binary => {
+                p class=(MUTED) { "Binary file. Use " a class=(LINK) href={ (raw) "?download" } { "download" } "." }
+            }
+        }
+    };
+
+    layout(assets, &title, body)
+}
+
+pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
+    let body = html! {
+        h2 class="mb-3 text-neutral-200" { "device login" }
+        @match page {
+            DevicePage::SignIn { return_to } => {
+                p class={ "mb-3 " (MUTED) } { "Unlock this browser with the master token to approve the device." }
+                (login_form(return_to))
+            }
+            DevicePage::EnterCode => {
+                (code_form())
+            }
+            DevicePage::Confirm { user_code, name } => {
+                p { "The device " span class="text-neutral-100" { (name.as_str()) } " asks to upload pastes." }
+                p class="mt-2" { "Approve it only if it shows this code:" }
+                p class="my-3 text-lg text-green-400" { (user_code.as_str()) }
+                div class="flex gap-4" {
+                    @for (decision, label) in [("approve", "approve"), ("deny", "deny")] {
+                        form method="post" action="/device/decide" {
+                            input type="hidden" name="code" value=(user_code.as_str());
+                            input type="hidden" name="decision" value=(decision);
+                            button class="border border-neutral-600 px-3 py-1 hover:border-green-500 hover:text-green-400" type="submit" { (label) }
+                        }
+                    }
+                }
+            }
+            DevicePage::Unknown => {
+                p class={ "mb-3 " (MUTED) } { "No device is waiting with that code. It may have expired. Run `pastry login` again." }
+                (code_form())
+            }
+            DevicePage::Decided { approved } => {
+                @if *approved {
+                    p { "Approved. The device can upload now. You can close this tab." }
+                } @else {
+                    p { "Denied. The device was not added." }
+                }
+            }
+        }
+    };
+
+    layout(assets, "pastry: device login", body)
+}
+
+pub fn error(assets: &Assets, status: StatusCode, message: &str) -> Html {
+    let body = html! {
+        p class="text-red-400" { (status.as_u16()) " " (status.canonical_reason().unwrap_or("error")) }
+        p class="mt-2" { (message) }
+        p class="mt-4" { a class=(LINK) href="/" { "new paste" } }
+    };
+
+    layout(assets, "pastry: error", body)
+}
+
+fn layout(assets: &Assets, title: &str, body: Html) -> Html {
+    html! {
+        (DOCTYPE)
+        html lang="en" {
+            head {
+                meta charset="utf-8";
+                meta name="viewport" content="width=device-width, initial-scale=1";
+                title { (title) }
+                link rel="stylesheet" href=(assets.site_css);
+                link rel="stylesheet" href=(assets.highlight_css);
+            }
+            body class="min-h-screen bg-black font-mono text-sm text-neutral-300" {
+                div class="px-4 py-3" {
+                    header class="mb-4 flex gap-4 border-b border-neutral-800 pb-2" {
+                        a class="font-bold text-green-400" href="/" { "pastry" }
+                        a class=(LINK) href="/" { "new" }
+                    }
+                    main { (body) }
+                }
+            }
+        }
+    }
+}
+
+fn login_form(return_to: &str) -> Html {
+    html! {
+        form method="post" action="/login" class="flex flex-wrap gap-2" {
+            input type="hidden" name="return_to" value=(return_to);
+            // A password field lets a password manager fill in the token.
+            input class={ (INPUT) " min-w-0 flex-1" } type="password" name="token" placeholder="master token" autocomplete="current-password" required;
+            button class="border border-green-600 px-3 py-1 text-green-400 hover:bg-green-600 hover:text-black" type="submit" { "unlock" }
+        }
+    }
+}
+
+fn code_form() -> Html {
+    html! {
+        form method="get" action="/device" class="flex flex-wrap gap-2" {
+            input class={ (INPUT) " min-w-0 flex-1" } type="text" name="code" placeholder="code from the device, such as BCDF-GHJK" autocomplete="off" required;
+            button class="border border-neutral-600 px-3 py-1 hover:border-green-500 hover:text-green-400" type="submit" { "continue" }
+        }
+    }
+}
+
+fn file_label(file: &FileRecord, index: usize) -> String {
+    match &file.name {
+        Some(name) => name.to_string(),
+        None => format!("file {}", index + 1),
+    }
+}
+
+fn title_or_first_name(record: &PasteRecord) -> &str {
+    if let Some(title) = &record.manifest.title {
+        return title.as_str();
+    }
+
+    record.manifest.files.iter().find_map(|file| file.name.as_ref()).map_or("untitled", |name| name.as_str())
+}
+
+fn file_count(count: usize) -> String {
+    match count {
+        1 => "1 file".to_owned(),
+        _ => format!("{count} files"),
+    }
+}

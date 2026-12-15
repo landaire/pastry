@@ -1,0 +1,16 @@
+---
+source: crates/pastry-server/src/highlight.rs
+expression: "results.join(\"\\n\")"
+---
+"rust" -> Some("Rust")
+"Rust" -> Some("Rust")
+"rs" -> Some("Rust")
+"py" -> Some("Python")
+"python" -> Some("Python")
+"C++" -> Some("C++")
+"cpp" -> Some("C++")
+"js" -> Some("JavaScript")
+"ts" -> Some("TypeScript")
+"nix" -> Some("Nix")
+"md" -> Some("Markdown")
+"nonsense" -> None

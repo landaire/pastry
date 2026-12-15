@@ -1,0 +1,11 @@
+---
+source: crates/pastry-server/src/devices.rs
+expression: "results.join(\"\\n\")"
+---
+"BCDF-GHJK" -> Some("BCDF-GHJK")
+"bcdfghjk" -> Some("BCDF-GHJK")
+" bcdf-ghjk " -> Some("BCDF-GHJK")
+"BCDF-GHJ" -> None
+"BCDF-GHJ0" -> None
+"AAAA-AAAA" -> None
+"" -> None

@@ -1,0 +1,64 @@
+load("//build_defs:rust.bzl", "pastry_rust_library")
+
+_TAILWINDCSS = read_root_config("pastry", "tailwindcss", "")
+
+# Tailwind scans the Rust sources for class names.
+genrule(
+    name = "css",
+    srcs = ["assets/input.css"] + glob(["src/**/*.rs"]),
+    out = "pastry.css",
+    cmd = "{} --input $SRCDIR/assets/input.css --output $OUT --minify".format(_TAILWINDCSS) if _TAILWINDCSS else
+          "echo 'pastry.tailwindcss is not configured. Enter the devenv shell.' >&2; exit 1",
+)
+
+pastry_rust_library(
+    name = "pastry-server-lib",
+    crate = "pastry_server",
+    mapped_srcs = {":css": "src/assets/pastry.css"},
+    deps = [
+        "//crates/pastry-core:pastry-core",
+        "//third-party/rust:aes-gcm",
+        "//third-party/rust:axum",
+        "//third-party/rust:bytes",
+        "//third-party/rust:futures-util",
+        "//third-party/rust:getrandom",
+        "//third-party/rust:hkdf",
+        "//third-party/rust:hmac",
+        "//third-party/rust:infer",
+        "//third-party/rust:jiff",
+        "//third-party/rust:maud",
+        "//third-party/rust:mime_guess",
+        "//third-party/rust:object_store",
+        "//third-party/rust:percent-encoding",
+        "//third-party/rust:pulldown-cmark",
+        "//third-party/rust:rusqlite",
+        "//third-party/rust:serde",
+        "//third-party/rust:serde_json",
+        "//third-party/rust:sha2",
+        "//third-party/rust:syntect",
+        "//third-party/rust:thiserror",
+        "//third-party/rust:tokio",
+        "//third-party/rust:tower-http",
+        "//third-party/rust:tracing",
+        "//third-party/rust:two-face",
+    ],
+)
+
+rust_binary(
+    name = "pastry-server",
+    srcs = ["bin/main.rs"],
+    crate = "pastry_server_bin",
+    crate_root = "bin/main.rs",
+    deps = [
+        ":pastry-server-lib",
+        "//third-party/rust:axum",
+        "//third-party/rust:clap",
+        "//third-party/rust:rootcause",
+        "//third-party/rust:rustls",
+        "//third-party/rust:thiserror",
+        "//third-party/rust:tokio",
+        "//third-party/rust:tracing",
+        "//third-party/rust:tracing-subscriber",
+    ],
+    visibility = ["PUBLIC"],
+)

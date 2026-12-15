@@ -1,0 +1,17 @@
+---
+source: crates/pastry-server/src/range.rs
+expression: "results.join(\"\\n\")"
+---
+None -> Whole
+Some("bytes=0-99") -> Partial(0..100)
+Some("bytes=100-") -> Partial(100..1000)
+Some("bytes=-10") -> Partial(990..1000)
+Some("bytes=-5000") -> Partial(0..1000)
+Some("bytes=990-5000") -> Partial(990..1000)
+Some("bytes=1000-") -> Unsatisfiable
+Some("bytes=5-4") -> Whole
+Some("bytes=0-1,5-6") -> Whole
+Some("items=0-1") -> Whole
+Some("bytes=-0") -> Unsatisfiable
+Some("bytes=x-1") -> Whole
+Some("bytes=-") -> Whole

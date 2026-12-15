@@ -1,0 +1,26 @@
+---
+source: crates/pastry-server/src/highlight.rs
+expression: "results.join(\"\\n\")"
+---
+Some("main.rs") "fn main() {}" -> Some("Rust")
+Some("Makefile") "all:" -> Some("Makefile")
+Some("Dockerfile") "FROM alpine" -> Some("Dockerfile")
+Some("flake.nix") "{ }" -> Some("Nix")
+Some("notes.MD") "hello" -> Some("Markdown")
+Some("README") "plain words" -> None
+None "#!/usr/bin/env python3" -> Some("Python")
+None "#!/bin/sh" -> Some("Bourne Again Shell (bash)")
+None "{\"key\": [1, 2, 3]}" -> Some("JSON")
+None "diff --git a/x b/x" -> Some("Diff")
+None "use std::io;" -> Some("Rust")
+None "import os" -> Some("Python")
+None "package main" -> Some("Go")
+None "#include <stdio.h>" -> Some("C")
+None "#include <iostream>" -> Some("C++")
+None "const express = require('express');" -> Some("JavaScript")
+None "# Title" -> Some("Markdown")
+None "SELECT id, name" -> Some("SQL")
+None "name: build" -> Some("YAML")
+None "[package]" -> Some("TOML")
+None "{ pkgs, ... }:" -> Some("Nix")
+None "just some words" -> None

@@ -1,0 +1,9 @@
+/buck-out
+/target
+/third-party/rust/target
+/.buckconfig.devenv
+/.devenv
+/.devenv.flake.nix
+/.direnv
+/devenv.local.nix
+/result

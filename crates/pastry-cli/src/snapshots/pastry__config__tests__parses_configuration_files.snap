@@ -1,0 +1,15 @@
+---
+source: crates/pastry-cli/src/config.rs
+expression: "results.join(\"\\n\\n\")"
+---
+"server = \"https://paste.example.com\"\ntoken = \"secret\"\n"
+ConfigFile { server: Some("https://paste.example.com"), token: Some("secret") }
+
+"server = \"https://paste.example.com\"\n"
+ConfigFile { server: Some("https://paste.example.com"), token: None }
+
+""
+ConfigFile { server: None, token: None }
+
+"sever = \"https://paste.example.com\"\n"
+error: unknown field `sever`, expected `server` or `token`

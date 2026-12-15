@@ -1,0 +1,20 @@
+---
+source: crates/pastry-client/src/multipart.rs
+expression: "body.replace(\"\\r\\n\", \"<CRLF>\\n\")"
+---
+--BOUNDARY<CRLF>
+Content-Disposition: form-data; name="visibility"<CRLF>
+<CRLF>
+public<CRLF>
+--BOUNDARY<CRLF>
+Content-Disposition: form-data; name="file"; filename="main %221%22.rs"<CRLF>
+Content-Type: application/octet-stream<CRLF>
+<CRLF>
+fn main() {}
+<CRLF>
+--BOUNDARY<CRLF>
+Content-Disposition: form-data; name="file"<CRLF>
+Content-Type: application/octet-stream<CRLF>
+<CRLF>
+standard input<CRLF>
+--BOUNDARY--<CRLF>

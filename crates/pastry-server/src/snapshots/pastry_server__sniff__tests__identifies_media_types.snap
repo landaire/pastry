@@ -1,0 +1,10 @@
+---
+source: crates/pastry-server/src/sniff.rs
+expression: "results.join(\"\\n\")"
+---
+Some(FileName("main.rs")) -> text/plain
+None -> text/plain
+Some(FileName("picture.txt")) -> image/png
+None -> application/pdf
+Some(FileName("song.mp3")) -> audio/mpeg
+None -> application/octet-stream

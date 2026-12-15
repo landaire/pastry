@@ -1,0 +1,6 @@
+---
+source: crates/pastry-server/src/highlight.rs
+expression: html
+---
+<span class="hl-source hl-rust"><span class="hl-storage hl-type hl-rust">let</span> x <span class="hl-keyword hl-operator hl-assignment hl-rust">=</span> <span class="hl-string hl-quoted hl-double hl-rust"><span class="hl-punctuation hl-definition hl-string hl-begin hl-rust">&quot;</span>&lt;b&gt;<span class="hl-punctuation hl-definition hl-string hl-end hl-rust">&quot;</span></span><span class="hl-punctuation hl-terminator hl-rust">;</span>
+</span>

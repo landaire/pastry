@@ -1,0 +1,20 @@
+---
+source: crates/pastry-core/src/id.rs
+expression: "results.join(\"\\n\")"
+---
+"P1" -> Public(PublicId(1)) displayed as P1
+"P42" -> Public(PublicId(42)) displayed as P42
+"P18446744073709551615" -> Public(PublicId(18446744073709551615)) displayed as P18446744073709551615
+"P18446744073709551616" -> error: public paste number must be a positive decimal integer without leading zeros
+"P0" -> error: public paste number must be a positive decimal integer without leading zeros
+"P007" -> error: public paste number must be a positive decimal integer without leading zeros
+"P" -> error: public paste number must be a positive decimal integer without leading zeros
+"P-1" -> error: public paste number must be a positive decimal integer without leading zeros
+"p1" -> error: private paste ID contains '1', which is not a lowercase base32 digit
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" -> Private(PasteSecret(..)) displayed as aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+"aebagbafaydqqcikbmga2dqpaebagbaf" -> Private(PasteSecret(..)) displayed as aebagbafaydqqcikbmga2dqpaebagbaf
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" -> error: private paste ID has 31 characters, expected 32
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1" -> error: private paste ID contains '1', which is not a lowercase base32 digit
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaA" -> error: private paste ID contains 'A', which is not a lowercase base32 digit
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé" -> error: private paste ID contains 'é', which is not a lowercase base32 digit
+"" -> error: private paste ID has 0 characters, expected 32

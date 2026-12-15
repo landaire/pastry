@@ -1,0 +1,18 @@
+---
+source: crates/pastry-server/src/markdown.rs
+expression: "render(document, &highlighter)"
+---
+<h1>Title</h1>
+<p>Some <em>emphasis</em> and a <a href="https://example.com">link</a> and <a href="">bad</a> and <a href="">Bad</a>.</p>
+&lt;script&gt;alert(1)&lt;/script&gt;
+<p>Inline &lt;b&gt;html&lt;/b&gt; and <img src="" alt="image" /> and <img src="https://example.com/a.png" alt="ok" /> and <a href="other#part">relative</a>.</p>
+<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody>
+<tr><td>1</td><td>2</td></tr>
+</tbody></table>
+<ul>
+<li><input disabled="" type="checkbox" checked=""/>
+done</li>
+</ul>
+<pre><code><span class="hl-source hl-rust"><span class="hl-storage hl-type hl-rust">let</span> x <span class="hl-keyword hl-operator hl-assignment hl-rust">=</span> <span class="hl-constant hl-numeric hl-integer hl-decimal hl-rust">1</span><span class="hl-punctuation hl-terminator hl-rust">;</span>
+</span></code></pre><pre><code>&lt;raw&gt;
+</code></pre>

@@ -1,0 +1,15 @@
+load("//build_defs:rust.bzl", "pastry_rust_binary")
+
+pastry_rust_binary(
+    name = "pastry",
+    crate = "pastry",
+    deps = [
+        "//crates/pastry-client:pastry-client",
+        "//crates/pastry-core:pastry-core",
+        "//third-party/rust:clap",
+        "//third-party/rust:rootcause",
+        "//third-party/rust:serde",
+        "//third-party/rust:thiserror",
+        "//third-party/rust:toml",
+    ],
+)

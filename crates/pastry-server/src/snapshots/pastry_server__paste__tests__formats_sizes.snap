@@ -1,0 +1,10 @@
+---
+source: crates/pastry-server/src/paste.rs
+expression: "results.join(\"\\n\")"
+---
+0 -> 0 B
+1023 -> 1023 B
+1024 -> 1.0 KiB
+1536 -> 1.5 KiB
+10485760 -> 10.0 MiB
+5368709120 -> 5.0 GiB

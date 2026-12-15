@@ -1,0 +1,5 @@
+# build.rs compiles the bundled SQLite and links it statically.
+[buildscript.run]
+env = { CARGO_MANIFEST_LINKS = "sqlite3" }
+rustc_link_lib = true
+rustc_link_search = true
