@@ -158,7 +158,12 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
     let record = page.record;
     let file = &record.manifest.files[page.index];
     let raw = raw_path(id, page.index);
-    let title = format!("{id} {}", title_or_first_name(record));
+    // The paste's title, else the shown file's name, else the first file name.
+    // A private paste's ID is its secret, so it stays out of the title.
+    let title = match (&record.manifest.title, &file.name) {
+        (None, Some(name)) => name.as_str(),
+        _ => title_or_first_name(record),
+    };
 
     let body = html! {
         div class="mb-3 flex flex-wrap gap-x-4" {
@@ -247,7 +252,7 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
         }
     };
 
-    layout(assets, &title, body)
+    layout(assets, title, body)
 }
 
 pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
