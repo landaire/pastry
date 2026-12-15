@@ -87,10 +87,10 @@ pub struct DeviceStartResponse {
     /// Secret that the device polls with.
     pub device_code: String,
 
-    /// Short code that the person approving compares with the device's.
+    /// Short code that the person approving types on the approval page.
     pub user_code: String,
 
-    /// Server path of the page that approves the request.
+    /// Server path of the approval page. It does not carry the code.
     pub verification_path: String,
 
     pub expires_in_seconds: u64,

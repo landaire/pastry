@@ -52,7 +52,7 @@ To add or update a dependency:
 ## Authentication
 
 - The master token is the only configured secret. `POST /login` trades it for a session cookie, signed with the token and valid for 30 days. Changing the token ends every session.
-- An unlocked browser can upload through the form, approve device logins at `/device`, and revoke devices.
+- An unlocked browser can upload through the form, approve device logins at `/device`, and revoke devices. The approval page takes the device's code only from a typed form, sent by POST, so a link cannot carry a code to the approval step.
 - `pastry login` starts a device login at `/api/device/start` and polls `/api/device/poll` until the browser approves it. Waiting logins live in memory for 10 minutes. On approval the server creates a random device token, stores only its SHA-256 in the `devices` table, and returns the token once.
 - `/new` and `/api/pastes` check for a session or a device token in middleware, before reading any of the body. The master token is not accepted as a bearer token.
 

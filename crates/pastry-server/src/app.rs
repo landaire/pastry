@@ -62,7 +62,6 @@ use crate::devices::DeviceName;
 use crate::devices::DeviceToken;
 use crate::devices::DeviceTokenHash;
 use crate::devices::PollOutcome;
-use crate::devices::Source;
 use crate::devices::UserCode;
 use crate::error::DeviceLoginError;
 use crate::error::StartError;
@@ -141,8 +140,8 @@ struct LoginForm {
 }
 
 #[derive(Deserialize)]
-struct DeviceQuery {
-    code: Option<String>,
+struct CodeForm {
+    code: String,
 }
 
 #[derive(Deserialize, PartialEq, Eq)]
@@ -196,6 +195,7 @@ pub async fn app(config: ServerConfig) -> Result<Router, StartError> {
         .layer(DefaultBodyLimit::max(config.max_upload_bytes));
 
     let browser_actions = Router::new()
+        .route("/device/code", post(device_code_entered))
         .route("/device/decide", post(decide_device))
         .route("/device/revoke", post(revoke_device))
         .route_layer(middleware::from_fn_with_state(Arc::clone(&state), require_session));
@@ -325,8 +325,8 @@ async fn start_device_login(
         return (StatusCode::BAD_REQUEST, "the device name is empty\n").into_response();
     };
 
-    let source = Source::of(client_address(peer, &headers));
-    let (device_code, user_code) = match state.logins.start(name, source, Timestamp::now()) {
+    let address = client_address(peer, &headers);
+    let (device_code, user_code) = match state.logins.start(name, address, Timestamp::now()) {
         Ok(codes) => codes,
         Err(DeviceLoginError::TooManyRequests) => {
             return (StatusCode::TOO_MANY_REQUESTS, "too many device logins are waiting. Try again later\n").into_response();
@@ -339,7 +339,7 @@ async fn start_device_login(
 
     let response = DeviceStartResponse {
         device_code: device_code.as_str().to_owned(),
-        verification_path: format!("/device?code={}", user_code.as_str()),
+        verification_path: "/device".to_owned(),
         user_code: user_code.as_str().to_owned(),
         expires_in_seconds: devices::REQUEST_SECONDS.unsigned_abs(),
         poll_interval_seconds: devices::POLL_SECONDS,
@@ -387,29 +387,26 @@ async fn create_device(state: &AppState, name: DeviceName, now: Timestamp) -> Re
     Ok(token)
 }
 
-async fn device_page(State(state): State<Arc<AppState>>, headers: HeaderMap, Query(query): Query<DeviceQuery>) -> Response {
-    let now = Timestamp::now();
-    let code = query.code.as_deref().unwrap_or_default();
-
-    if !state.auth.has_session(&headers, now) {
-        let return_to = format!("/device?code={}", utf8_percent_encode(code, NON_ALPHANUMERIC));
-        return page_response(StatusCode::OK, pages::device(&state.assets, &DevicePage::SignIn { return_to: &return_to }).into_string());
-    }
-
-    let page = match UserCode::parse(code) {
-        None if code.is_empty() => DevicePage::EnterCode,
-        None => DevicePage::Unknown,
-        Some(user_code) => match state.logins.waiting(&user_code, now) {
-            Ok(Some(name)) => {
-                let markup = pages::device(&state.assets, &DevicePage::Confirm { user_code: &user_code, name: &name });
-                return page_response(StatusCode::OK, markup.into_string());
-            }
-            Ok(None) => DevicePage::Unknown,
-            Err(error) => return failure(&state, &error),
-        },
-    };
+/// Asks for the code that the device printed. The code is entered here and
+/// sent by POST, so no link can carry it to the confirmation.
+async fn device_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    let page = if state.auth.has_session(&headers, Timestamp::now()) { DevicePage::EnterCode } else { DevicePage::SignIn };
 
     page_response(StatusCode::OK, pages::device(&state.assets, &page).into_string())
+}
+
+async fn device_code_entered(State(state): State<Arc<AppState>>, Form(form): Form<CodeForm>) -> Response {
+    let Some(user_code) = UserCode::parse(&form.code) else {
+        return page_response(StatusCode::OK, pages::device(&state.assets, &DevicePage::Unknown).into_string());
+    };
+
+    let markup = match state.logins.waiting(&user_code, Timestamp::now()) {
+        Ok(Some(device)) => pages::device(&state.assets, &DevicePage::Confirm { user_code: &user_code, device: &device }),
+        Ok(None) => pages::device(&state.assets, &DevicePage::Unknown),
+        Err(error) => return failure(&state, &error),
+    };
+
+    page_response(StatusCode::OK, markup.into_string())
 }
 
 async fn decide_device(State(state): State<Arc<AppState>>, Form(form): Form<DecisionForm>) -> Response {

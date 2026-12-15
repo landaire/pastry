@@ -10,7 +10,7 @@
 @layer components {
   /* Line number selected through the address fragment. */
   pre a:target {
-    @apply bg-neutral-800 text-green-400;
+    @apply bg-neutral-700 text-green-400;
   }
 
   .markdown {
@@ -71,11 +71,11 @@
   }
 
   .markdown code {
-    @apply bg-neutral-900 px-1 text-neutral-200;
+    @apply bg-neutral-800 px-1 text-neutral-200;
   }
 
   .markdown pre {
-    @apply overflow-x-auto border border-neutral-800 p-3 leading-5;
+    @apply overflow-x-auto border border-neutral-700 p-3 leading-5;
   }
 
   .markdown pre code {
@@ -92,11 +92,11 @@
 
   .markdown th,
   .markdown td {
-    @apply border border-neutral-800 px-2 py-1 text-left;
+    @apply border border-neutral-700 px-2 py-1 text-left;
   }
 
   .markdown hr {
-    @apply my-4 border-neutral-800;
+    @apply my-4 border-neutral-700;
   }
 
   .markdown img {

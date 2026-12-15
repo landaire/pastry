@@ -8,18 +8,18 @@ use pastry_core::Visibility;
 use pastry_core::field;
 
 use crate::devices::Device;
-use crate::devices::DeviceName;
 use crate::devices::UserCode;
+use crate::devices::WaitingDevice;
 use crate::paste::FileKind;
 use crate::paste::FileRecord;
 use crate::paste::PasteRecord;
 use crate::view::FileView;
 use crate::view::TextMode;
 
-const INPUT: &str = "border border-neutral-700 bg-black px-2 py-1 text-neutral-200 placeholder:text-neutral-600 focus:border-green-500 focus:outline-none";
+const INPUT: &str = "border border-neutral-700 bg-neutral-950 px-2 py-1 text-neutral-200 placeholder:text-neutral-600 focus:border-green-500 focus:outline-none";
 const LINK: &str = "text-neutral-400 underline decoration-neutral-700 underline-offset-2 hover:text-green-400";
 const MUTED: &str = "text-neutral-500";
-const PANEL: &str = "border border-neutral-800";
+const PANEL: &str = "border border-neutral-700";
 const BUTTON_LINK: &str = "text-neutral-500 underline decoration-neutral-700 underline-offset-2 hover:text-green-400";
 
 /// Style sheet addresses, which carry a content version for caching.
@@ -41,11 +41,11 @@ pub struct HomePage<'a> {
 
 /// The page that approves a device login.
 pub enum DevicePage<'a> {
-    /// The browser has no session yet. Unlocking returns to `return_to`.
-    SignIn { return_to: &'a str },
+    /// The browser has no session yet. Unlocking returns to this page.
+    SignIn,
 
     EnterCode,
-    Confirm { user_code: &'a UserCode, name: &'a DeviceName },
+    Confirm { user_code: &'a UserCode, device: &'a WaitingDevice },
     Unknown,
     Decided { approved: bool },
 }
@@ -92,7 +92,7 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
                 div class="flex flex-wrap items-center gap-x-6 gap-y-2" {
                     label class=(MUTED) {
                         "files "
-                        input class="text-neutral-400 file:mr-2 file:border file:border-neutral-700 file:bg-black file:px-2 file:text-neutral-300" type="file" name=(field::FILE) multiple;
+                        input class="text-neutral-400 file:mr-2 file:border file:border-neutral-700 file:bg-neutral-950 file:px-2 file:text-neutral-300" type="file" name=(field::FILE) multiple;
                     }
                     button class="border border-green-600 px-3 py-1 text-green-400 hover:bg-green-600 hover:text-black" type="submit" { "paste" }
                 }
@@ -172,7 +172,7 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
         }
 
         @if record.manifest.files.len() > 1 {
-            nav class="flex flex-wrap border-b border-neutral-800" {
+            nav class="flex flex-wrap border-b border-neutral-700" {
                 @for (index, other) in record.manifest.files.iter().enumerate() {
                     @if index == page.index {
                         span class="bg-neutral-300 px-2 text-black" { (file_label(other, index)) }
@@ -214,7 +214,7 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
         @match page.view {
             FileView::Code { html, lines } => {
                 div class={ (PANEL) " flex overflow-x-auto leading-5" } {
-                    pre class="select-none border-r border-neutral-800 px-2 text-right text-neutral-600" {
+                    pre class="select-none border-r border-neutral-700 px-2 text-right text-neutral-600" {
                         @for number in 1..=*lines {
                             a id={ "L" (number) } class="hover:text-neutral-300" href={ "#L" (number) } { (number) }
                             "\n"
@@ -254,18 +254,21 @@ pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
     let body = html! {
         h2 class="mb-3 text-neutral-200" { "device login" }
         @match page {
-            DevicePage::SignIn { return_to } => {
-                p class={ "mb-3 " (MUTED) } { "Unlock this browser with the master token to approve the device." }
-                (login_form(return_to))
+            DevicePage::SignIn => {
+                p class={ "mb-3 " (MUTED) } { "Unlock this browser with the master token to approve a device." }
+                (login_form("/device"))
             }
             DevicePage::EnterCode => {
+                p class={ "mb-3 " (MUTED) } { "Enter the code that `pastry login` printed." }
                 (code_form())
             }
-            DevicePage::Confirm { user_code, name } => {
-                p { "The device " span class="text-neutral-100" { (name.as_str()) } " asks to upload pastes." }
-                p class="mt-2" { "Approve it only if it shows this code:" }
-                p class="my-3 text-lg text-green-400" { (user_code.as_str()) }
-                div class="flex gap-4" {
+            DevicePage::Confirm { user_code, device } => {
+                p {
+                    "The device " span class="text-neutral-100" { (device.name.as_str()) }
+                    " asks to upload pastes. It asked from " span class="text-neutral-100" { (device.address) }
+                    " at " (device.asked.strftime("%H:%M:%S UTC")) "."
+                }
+                div class="mt-3 flex gap-4" {
                     @for (decision, label) in [("approve", "approve"), ("deny", "deny")] {
                         form method="post" action="/device/decide" {
                             input type="hidden" name="code" value=(user_code.as_str());
@@ -305,7 +308,7 @@ pub fn error(assets: &Assets, status: StatusCode, message: &str) -> Html {
 fn layout(assets: &Assets, title: &str, body: Html) -> Html {
     html! {
         (DOCTYPE)
-        html lang="en" {
+        html lang="en" class="bg-neutral-900" {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
@@ -313,9 +316,9 @@ fn layout(assets: &Assets, title: &str, body: Html) -> Html {
                 link rel="stylesheet" href=(assets.site_css);
                 link rel="stylesheet" href=(assets.highlight_css);
             }
-            body class="min-h-screen bg-black font-mono text-sm text-neutral-300" {
+            body class="min-h-screen bg-neutral-900 font-mono text-sm text-neutral-300" {
                 div class="px-4 py-3" {
-                    header class="mb-4 flex gap-4 border-b border-neutral-800 pb-2" {
+                    header class="mb-4 flex gap-4 border-b border-neutral-700 pb-2" {
                         a class="font-bold text-green-400" href="/" { "pastry" }
                         a class=(LINK) href="/" { "new" }
                     }
@@ -339,8 +342,8 @@ fn login_form(return_to: &str) -> Html {
 
 fn code_form() -> Html {
     html! {
-        form method="get" action="/device" class="flex flex-wrap gap-2" {
-            input class={ (INPUT) " min-w-0 flex-1" } type="text" name="code" placeholder="code from the device, such as BCDF-GHJK" autocomplete="off" required;
+        form method="post" action="/device/code" class="flex flex-wrap gap-2" {
+            input class={ (INPUT) " min-w-0 flex-1" } type="text" name="code" placeholder="code from the device, such as BCDF-GHJK" autocomplete="off" autofocus required;
             button class="border border-neutral-600 px-3 py-1 hover:border-green-500 hover:text-green-400" type="submit" { "continue" }
         }
     }

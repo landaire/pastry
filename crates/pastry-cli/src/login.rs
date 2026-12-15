@@ -24,8 +24,7 @@ pub fn run(server: ServerUrl, name: Option<String>, config_path: &Path) -> Resul
     let client = Client::new(server.clone(), None);
     let login = client.start_device_login(&name).context(CliError::LoginStart)?;
 
-    eprintln!("Open {} in a browser unlocked with the master token.", login.verification_url);
-    eprintln!("Approve \"{name}\" if the page shows the code {}.", login.user_code);
+    eprintln!("Open {} and enter the code {}", login.verification_url, login.user_code);
 
     let deadline = Instant::now() + login.expires_in;
     let token = loop {

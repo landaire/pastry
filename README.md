@@ -52,7 +52,9 @@ Then log in once on each machine:
 pastry login --server https://paste.landaire.net
 ```
 
-It prints a link and a code. Open the link and unlock the browser with the master token. Check that the page shows the same code, then approve. The machine gets its own token, saved in `~/.config/pastry/config.toml` along with the server address.
+It prints a link and a code. Open the link, unlock the browser with the master token, type the code, and approve. The machine gets its own token, saved in `~/.config/pastry/config.toml` along with the server address.
+
+The code is typed rather than carried in the link. Someone who sends you a link to approve their own login therefore gets nothing, unless they also get you to type their code.
 
 The master token is in `secrets/pastry-master-token.age` in the `apps` server repository. Decrypt it with your SSH key using [age](https://age-encryption.org):
 

@@ -1,7 +1,10 @@
 //! Device login. A device asks to upload and shows the person a short code.
 //! The person opens the approval page in a browser unlocked with the master
-//! token, compares the code, and approves. The device then receives its own
+//! token, types the code, and approves. The device then receives its own
 //! upload token, which the browser can later revoke.
+//!
+//! The code reaches the approval page only by being typed, never through a
+//! link, so a link to someone else's request cannot get it approved.
 
 use std::collections::HashMap;
 use std::net::IpAddr;
@@ -157,6 +160,16 @@ impl Source {
     }
 }
 
+/// A request waiting for approval, as the approval page describes it.
+pub struct WaitingDevice {
+    pub name: DeviceName,
+
+    /// Address the request came from.
+    pub address: IpAddr,
+
+    pub asked: Timestamp,
+}
+
 /// What a poll finds.
 pub enum PollOutcome {
     Pending,
@@ -176,6 +189,8 @@ enum Decision {
 
 struct Request {
     source: Source,
+    address: IpAddr,
+    asked: Timestamp,
     user_code: UserCode,
     name: DeviceName,
     expires: Timestamp,
@@ -193,7 +208,8 @@ impl DeviceLogins {
         Self { requests: Mutex::new(HashMap::new()) }
     }
 
-    pub fn start(&self, name: DeviceName, source: Source, now: Timestamp) -> Result<(DeviceCode, UserCode), DeviceLoginError> {
+    pub fn start(&self, name: DeviceName, address: IpAddr, now: Timestamp) -> Result<(DeviceCode, UserCode), DeviceLoginError> {
+        let source = Source::of(address);
         let mut requests = self.requests.lock().map_err(|_| DeviceLoginError::Poisoned)?;
         requests.retain(|_, request| request.expires > now);
         let from_source = requests.values().filter(|request| request.source == source).count();
@@ -212,21 +228,21 @@ impl DeviceLogins {
         };
 
         let expires = Timestamp::from_second(now.as_second() + REQUEST_SECONDS).map_err(|_| DeviceLoginError::Clock)?;
-        let request = Request { source, user_code: user_code.clone(), name, expires, decision: Decision::Waiting };
+        let request = Request { source, address, asked: now, user_code: user_code.clone(), name, expires, decision: Decision::Waiting };
         requests.insert(device_code.clone(), request);
 
         Ok((device_code, user_code))
     }
 
-    /// The name of the device that is waiting with `user_code`.
-    pub fn waiting(&self, user_code: &UserCode, now: Timestamp) -> Result<Option<DeviceName>, DeviceLoginError> {
+    /// The device that is waiting with `user_code`.
+    pub fn waiting(&self, user_code: &UserCode, now: Timestamp) -> Result<Option<WaitingDevice>, DeviceLoginError> {
         let requests = self.requests.lock().map_err(|_| DeviceLoginError::Poisoned)?;
-        let name = requests
+        let device = requests
             .values()
             .find(|request| &request.user_code == user_code && request.expires > now && matches!(request.decision, Decision::Waiting))
-            .map(|request| request.name.clone());
+            .map(|request| WaitingDevice { name: request.name.clone(), address: request.address, asked: request.asked });
 
-        Ok(name)
+        Ok(device)
     }
 
     /// Records the decision. Returns false when no request waits with `user_code`.
@@ -313,8 +329,8 @@ mod tests {
         DeviceName::parse("laptop").unwrap()
     }
 
-    fn source(last: u8) -> Source {
-        Source::of(IpAddr::V4(Ipv4Addr::new(192, 0, 2, last)))
+    fn source(last: u8) -> IpAddr {
+        IpAddr::V4(Ipv4Addr::new(192, 0, 2, last))
     }
 
     #[test]
@@ -323,7 +339,7 @@ mod tests {
         let (device_code, user_code) = logins.start(name(), source(1), at(1000)).unwrap();
 
         assert!(matches!(logins.poll(&device_code, at(1001)).unwrap(), PollOutcome::Pending));
-        assert_eq!(logins.waiting(&user_code, at(1002)).unwrap(), Some(name()));
+        assert_eq!(logins.waiting(&user_code, at(1002)).unwrap().map(|device| device.name), Some(name()));
         assert!(logins.decide(&user_code, true, at(1003)).unwrap());
         assert!(matches!(logins.poll(&device_code, at(1004)).unwrap(), PollOutcome::Approved(_)));
         assert!(matches!(logins.poll(&device_code, at(1005)).unwrap(), PollOutcome::Expired));
@@ -370,7 +386,7 @@ mod tests {
         let mapped = Source::of(IpAddr::V6(Ipv4Addr::new(192, 0, 2, 1).to_ipv6_mapped()));
 
         assert_eq!(host(1), host(2));
-        assert_eq!(mapped, source(1));
+        assert_eq!(mapped, Source::of(source(1)));
     }
 
     #[test]
