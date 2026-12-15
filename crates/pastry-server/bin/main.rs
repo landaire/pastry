@@ -13,6 +13,8 @@ use pastry_server::StorageConfig;
 use pastry_server::MasterToken;
 use rootcause::Report;
 use rootcause::prelude::ResultExt;
+use tokio::signal::unix::SignalKind;
+use tokio::signal::unix::signal;
 use tracing_subscriber::EnvFilter;
 
 /// Serve the pastry website and upload API.
@@ -132,12 +134,35 @@ async fn run(args: Args) -> Result<(), Report<ServeError>> {
     Ok(())
 }
 
+/// Resolves on SIGTERM, which systemd sends to stop the service, or on
+/// SIGINT. The server then stops accepting connections and finishes the
+/// requests in progress.
 async fn shutdown_signal() {
     // Without a working signal handler the server runs until it is killed.
-    if let Err(error) = tokio::signal::ctrl_c().await {
-        tracing::error!(%error, "could not listen for the interrupt signal");
-        std::future::pending::<()>().await;
+    let terminate = async {
+        match signal(SignalKind::terminate()) {
+            Ok(mut terminate) => {
+                terminate.recv().await;
+            }
+            Err(error) => {
+                tracing::error!(%error, "could not listen for the terminate signal");
+                std::future::pending::<()>().await;
+            }
+        }
+    };
+    let interrupt = async {
+        if let Err(error) = tokio::signal::ctrl_c().await {
+            tracing::error!(%error, "could not listen for the interrupt signal");
+            std::future::pending::<()>().await;
+        }
+    };
+
+    tokio::select! {
+        () = terminate => {}
+        () = interrupt => {}
     }
+
+    tracing::info!("stopping once the requests in progress finish");
 }
 
 /// Messages of every report in the tree and of each one's error sources.

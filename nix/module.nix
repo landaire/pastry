@@ -132,6 +132,9 @@ in
         ]
         ++ lib.optional (cfg.s3.bucket != null) "s3-credentials:${cfg.s3.credentialsFile}";
         Restart = "on-failure";
+        # On SIGTERM the server finishes the requests in progress. A slow
+        # upload or stream must not hold up a deploy for long.
+        TimeoutStopSec = "15s";
 
         DynamicUser = true;
         StateDirectory = "pastry";
@@ -169,7 +172,14 @@ in
       virtualHosts.${cfg.domain} = {
         logFormat = "output discard";
         extraConfig = ''
-          reverse_proxy 127.0.0.1:${toString cfg.port}
+          reverse_proxy 127.0.0.1:${toString cfg.port} {
+            # While a deploy restarts the server, nothing listens for a
+            # moment. Connecting is retried, so visitors wait instead of
+            # getting an error. A failed connection sent nothing, so a retry
+            # is safe for uploads too.
+            lb_try_duration 30s
+            lb_try_interval 100ms
+          }
         '';
       };
     };
