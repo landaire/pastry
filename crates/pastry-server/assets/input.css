@@ -13,13 +13,13 @@
     @apply bg-neutral-700 text-green-400;
   }
 
-  /* The shown file while the page of a clicked tab loads. The delay keeps a
-     fast load from flashing. */
+  /* The shown file while the page of a clicked file link loads. The delay
+     keeps a fast load from flashing. */
   main[aria-busy="true"] {
     @apply cursor-progress;
   }
 
-  main[aria-busy="true"] > [data-file-tabs] ~ * {
+  main[aria-busy="true"] [data-file-content] {
     @apply opacity-50 transition-opacity delay-100;
   }
 

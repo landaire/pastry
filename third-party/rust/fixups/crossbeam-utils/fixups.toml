@@ -1,0 +1,3 @@
+# The build script only sets cfgs for thread sanitizer builds and targets
+# without atomics, neither of which this project builds for.
+buildscript.run = false

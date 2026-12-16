@@ -1,0 +1,16 @@
+---
+source: crates/pastry-server/src/tree.rs
+expression: "lines.join(\"\\n\")"
+---
+docs/
+  api/
+    index.md [7]
+  guide.md [3]
+src/
+  bin/
+    other.rs [6]
+    tool.rs [2]
+  lib.rs [4]
+  main.rs [1]
+Cargo.toml [5]
+README.md [0]

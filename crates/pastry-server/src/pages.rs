@@ -14,6 +14,8 @@ use crate::markdown::Heading;
 use crate::paste::FileKind;
 use crate::paste::FileRecord;
 use crate::paste::PasteRecord;
+use crate::tree;
+use crate::tree::TreeEntry;
 use crate::view::FileView;
 use crate::view::TextMode;
 
@@ -159,14 +161,15 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
 pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
     let id = page.id;
     let record = page.record;
-    let file = &record.manifest.files[page.index];
-    let raw = raw_path(id, page.index);
-    // The paste's title, else the shown file's name, else the first file name.
+    let files = &record.manifest.files;
+    let file = &files[page.index];
+    // The paste's title, else the shown file's path, else the first file name.
     // A private paste's ID is its secret, so it stays out of the title.
     let title = match (&record.manifest.title, &file.name) {
-        (None, Some(name)) => name.as_str(),
-        _ => title_or_first_name(record),
+        (None, Some(_)) => file_path(file, page.index),
+        _ => title_or_first_name(record).to_owned(),
     };
+    let in_directories = files.iter().any(|file| file.directory.is_some());
 
     let body = html! {
         div class="mb-3 flex flex-wrap gap-x-4" {
@@ -176,25 +179,46 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
             }
             span class=(MUTED) { (record.created.strftime("%Y-%m-%d %H:%M UTC")) }
             span class=(MUTED) { (if id.is_public() { "public" } else { "private" }) }
-            span class=(MUTED) { (file_count(record.manifest.files.len())) }
+            span class=(MUTED) { (file_count(files.len())) }
         }
 
-        @if record.manifest.files.len() > 1 {
-            nav class="flex overflow-x-auto" aria-label="files" data-file-tabs {
-                @for (index, other) in record.manifest.files.iter().enumerate() {
-                    @if index == page.index {
-                        span class="shrink-0 whitespace-nowrap border border-neutral-700 border-t-2 border-t-green-500 border-b-transparent px-3 py-1 text-neutral-100 not-first:border-l-0 focus-visible:-outline-offset-2" aria-current="page" tabindex="-1" { (file_label(other, index)) }
-                    } @else {
-                        a class="shrink-0 whitespace-nowrap border border-neutral-700 bg-neutral-800 px-3 py-1 text-neutral-400 not-first:border-l-0 hover:bg-neutral-700 hover:text-neutral-100 focus-visible:-outline-offset-2 aria-busy:animate-pulse aria-busy:border-t-green-500 aria-busy:text-neutral-100" href=(view_path(id, index)) data-bytes=(other.size.bytes()) { (file_label(other, index)) }
-                    }
+        @if in_directories {
+            div class="flex flex-col gap-3 lg:flex-row lg:items-start" {
+                nav class={ (PANEL) " max-h-64 overflow-y-auto py-1 lg:sticky lg:top-3 lg:max-h-[calc(100vh-1.5rem)] lg:w-64 lg:shrink-0" } aria-label="files" data-files {
+                    (file_tree(id, files, page.index))
                 }
-                // Continues the line under the tabs to the right edge.
-                span class="min-w-0 flex-1 border-b border-neutral-700" {}
+                div class="min-w-0 flex-1" data-file-content { (file_content(page, file)) }
             }
+        } @else {
+            @if files.len() > 1 {
+                nav class="flex overflow-x-auto" aria-label="files" data-files {
+                    @for (index, other) in files.iter().enumerate() {
+                        @if index == page.index {
+                            span class="shrink-0 whitespace-nowrap border border-neutral-700 border-t-2 border-t-green-500 border-b-transparent px-3 py-1 text-neutral-100 not-first:border-l-0 focus-visible:-outline-offset-2" aria-current="page" tabindex="-1" { (file_label(other, index)) }
+                        } @else {
+                            a class="shrink-0 whitespace-nowrap border border-neutral-700 bg-neutral-800 px-3 py-1 text-neutral-400 not-first:border-l-0 hover:bg-neutral-700 hover:text-neutral-100 focus-visible:-outline-offset-2 aria-busy:animate-pulse aria-busy:border-t-green-500 aria-busy:text-neutral-100" href=(view_path(id, index)) data-bytes=(other.size.bytes()) { (file_label(other, index)) }
+                        }
+                    }
+                    // Continues the line under the tabs to the right edge.
+                    span class="min-w-0 flex-1 border-b border-neutral-700" {}
+                }
+            }
+            div data-file-content { (file_content(page, file)) }
         }
+    };
 
+    layout(assets, &title, body)
+}
+
+/// The shown file's details, links, and contents.
+fn file_content(page: &PastePage<'_>, file: &FileRecord) -> Html {
+    let id = page.id;
+    let raw = raw_path(id, page.index);
+    let path = file_path(file, page.index);
+
+    html! {
         div class={ "flex flex-wrap gap-x-4 py-1 " (MUTED) } {
-            span class="text-neutral-200" { (file_label(file, page.index)) }
+            span class="text-neutral-200" { (path) }
             @if let Some(language) = &file.language {
                 span { (language.as_str()) }
             } @else if file.media_type.is_text() {
@@ -234,7 +258,7 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
                 }
             }
             FileView::Markdown { html, outline } => {
-                div class="flex flex-col gap-3 lg:flex-row lg:items-start" {
+                div class="flex flex-col gap-3 xl:flex-row xl:items-start" {
                     @if outline.len() > 1 {
                         (contents(outline))
                     }
@@ -245,7 +269,7 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
                 p class=(MUTED) { "This file is too large to show here. Use " a class=(LINK) href=(raw) { "raw" } "." }
             }
             FileView::Image => {
-                img class={ (PANEL) " max-w-full" } src=(raw) alt=(file_label(file, page.index));
+                img class={ (PANEL) " max-w-full" } src=(raw) alt=(path);
             }
             FileView::Video => {
                 video class={ (PANEL) " max-h-[80vh] max-w-full" } src=(raw) controls preload="metadata" {}
@@ -254,15 +278,45 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
                 audio class="w-full" src=(raw) controls preload="metadata" {}
             }
             FileView::Pdf => {
-                iframe class={ (PANEL) " h-[80vh] w-full" } src=(raw) title=(file_label(file, page.index)) {}
+                iframe class={ (PANEL) " h-[80vh] w-full" } src=(raw) title=(path) {}
             }
             FileView::Binary => {
                 p class=(MUTED) { "Binary file. Use " a class=(LINK) href={ (raw) "?download" } { "download" } "." }
             }
         }
-    };
+    }
+}
 
-    layout(assets, title, body)
+/// Links to a paste's files under their directories, with the shown file
+/// marked.
+fn file_tree(id: PasteId, files: &[FileRecord], shown: usize) -> Html {
+    // Deeper lines keep the last indent.
+    const INDENT: [&str; 8] = ["", "pl-3", "pl-6", "pl-9", "pl-12", "pl-15", "pl-18", "pl-21"];
+
+    html! {
+        ul {
+            @for row in tree::rows(files) {
+                @let indent = INDENT[row.depth.min(INDENT.len() - 1)];
+                @match row.entry {
+                    TreeEntry::Directory(name) => {
+                        li class=(indent) {
+                            span class="block truncate border-l-2 border-transparent px-2 text-neutral-500" title=(name) { (name) "/" }
+                        }
+                    }
+                    TreeEntry::File(index) => {
+                        @let file = &files[index];
+                        li class=(indent) {
+                            @if index == shown {
+                                span class="block truncate border-l-2 border-green-500 bg-neutral-800 px-2 text-neutral-100 focus-visible:-outline-offset-2" title=(file_path(file, index)) aria-current="page" tabindex="-1" { (file_label(file, index)) }
+                            } @else {
+                                a class="block truncate border-l-2 border-transparent px-2 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100 focus-visible:-outline-offset-2 aria-busy:animate-pulse aria-busy:border-green-500 aria-busy:text-neutral-100" title=(file_path(file, index)) href=(view_path(id, index)) data-bytes=(file.size.bytes()) { (file_label(file, index)) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
@@ -375,7 +429,7 @@ fn contents(outline: &[Heading]) -> Html {
     };
 
     html! {
-        nav class={ (PANEL) " px-3 py-2 lg:sticky lg:top-3 lg:order-last lg:max-h-[calc(100vh-1.5rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto" } aria-label="contents" {
+        nav class={ (PANEL) " px-3 py-2 xl:sticky xl:top-3 xl:order-last xl:max-h-[calc(100vh-1.5rem)] xl:w-72 xl:shrink-0 xl:overflow-y-auto" } aria-label="contents" {
             p class={ "mb-1 " (MUTED) } { "contents" }
             ul {
                 @for heading in outline {
@@ -392,6 +446,16 @@ fn file_label(file: &FileRecord, index: usize) -> String {
     match &file.name {
         Some(name) => name.to_string(),
         None => format!("file {}", index + 1),
+    }
+}
+
+/// The file's directory and label, such as `src/main.rs`.
+fn file_path(file: &FileRecord, index: usize) -> String {
+    let label = file_label(file, index);
+
+    match &file.directory {
+        Some(directory) => format!("{}/{label}", directory.as_str()),
+        None => label,
     }
 }
 

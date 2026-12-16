@@ -11,6 +11,7 @@ pub use api::DevicePollRequest;
 pub use api::DevicePollResponse;
 pub use api::DeviceStartRequest;
 pub use api::DeviceStartResponse;
+pub use api::MAX_FILES;
 pub use api::UPLOAD_PATH;
 pub use api::Visibility;
 pub use api::field;

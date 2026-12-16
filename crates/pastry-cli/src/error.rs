@@ -1,3 +1,4 @@
+use std::io;
 use std::path::PathBuf;
 
 #[derive(Debug, thiserror::Error)]
@@ -26,8 +27,20 @@ pub enum CliError {
     #[error("could not open {path:?}")]
     Open { path: PathBuf },
 
-    #[error("{path:?} is not a regular file")]
+    #[error("{path:?} is not a regular file or a directory")]
     NotAFile { path: PathBuf },
+
+    #[error("could not list the files in {path:?}")]
+    Walk { path: PathBuf },
+
+    #[error("{path:?} holds no files to upload. Hidden files and files that .gitignore excludes are left out")]
+    EmptyDirectory { path: PathBuf },
+
+    #[error("the directory {path:?} has no name to show in the paste")]
+    UnnamedDirectory { path: PathBuf },
+
+    #[error("a paste holds at most {limit} files, and more were named")]
+    TooManyFiles { limit: usize },
 
     #[error("could not upload the paste")]
     Upload,
@@ -52,4 +65,12 @@ pub enum CliError {
 
     #[error("could not write the configuration file {path:?}")]
     ConfigWrite { path: PathBuf },
+}
+
+/// A file that could not be opened when the upload came to read it.
+#[derive(Debug, thiserror::Error)]
+#[error("could not open {path:?}: {source}")]
+pub struct OpenFileError {
+    pub path: PathBuf,
+    pub source: io::Error,
 }

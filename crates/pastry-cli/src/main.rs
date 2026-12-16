@@ -1,14 +1,11 @@
-//! `pastry`: uploads files or standard input to a pastry server and prints
-//! the paste's URL.
+//! `pastry`: uploads files, directories, or standard input to a pastry server
+//! and prints the paste's URL.
 
 mod config;
 mod error;
+mod inputs;
 mod login;
 
-use std::fs::File;
-use std::io;
-use std::io::IsTerminal;
-use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -17,7 +14,6 @@ use clap::Subcommand;
 use pastry_client::Client;
 use pastry_client::NewPaste;
 use pastry_client::ServerUrl;
-use pastry_client::UploadFile;
 use pastry_client::DeviceToken;
 use pastry_core::Visibility;
 use rootcause::Report;
@@ -26,11 +22,14 @@ use rootcause::prelude::ResultExt;
 use crate::config::ConfigFile;
 use crate::error::CliError;
 
-/// Upload files or standard input to a pastry server and print the paste URL.
+/// Upload files, directories, or standard input to a pastry server and print
+/// the paste URL.
 ///
-/// Several files make one paste with a tab for each file. Pastes are private
-/// unless --public is given. Run `pastry login` once to let this machine
-/// upload. To upload a file named `login`, write `./login`.
+/// Several files make one paste with a tab for each file. A directory adds the
+/// files under it, except hidden files and those that .gitignore excludes, and
+/// the paste shows them as a file tree. Pastes are private unless --public is
+/// given. Run `pastry login` once to let this machine upload. To upload a
+/// file named `login`, write `./login`.
 #[derive(Debug, Parser)]
 #[command(name = "pastry", args_conflicts_with_subcommands = true)]
 struct Args {
@@ -60,8 +59,8 @@ enum Command {
 
 #[derive(Debug, clap::Args)]
 struct PasteArgs {
-    /// Files to upload. `-` reads standard input, which is also read when no
-    /// files are named.
+    /// Files and directories to upload. `-` reads standard input, which is
+    /// also read when nothing is named.
     files: Vec<PathBuf>,
 
     /// Number the paste sequentially (P<number>) and list it on the front page.
@@ -110,7 +109,7 @@ fn run(args: Args) -> Result<(), Report<CliError>> {
 
     let paste_args = args.paste;
     let token = paste_args.token.or(config.token).map(DeviceToken::new);
-    let files = open_inputs(&paste_args.files, paste_args.name)?;
+    let files = inputs::open(&paste_args.files, paste_args.name)?;
 
     let paste = NewPaste {
         title: paste_args.title,
@@ -124,42 +123,6 @@ fn run(args: Args) -> Result<(), Report<CliError>> {
     println!("{}", client.server().paste_url(id));
 
     Ok(())
-}
-
-fn open_inputs(paths: &[PathBuf], stdin_name: Option<String>) -> Result<Vec<UploadFile>, Report<CliError>> {
-    let stdin_path = [PathBuf::from("-")];
-    let paths = if paths.is_empty() { &stdin_path[..] } else { paths };
-
-    let mut stdin_name = Some(stdin_name);
-    let mut files = Vec::with_capacity(paths.len());
-    for path in paths {
-        if path == Path::new("-") {
-            let Some(name) = stdin_name.take() else {
-                return Err(Report::new(CliError::StdinRepeated));
-            };
-            if io::stdin().is_terminal() {
-                return Err(Report::new(CliError::StdinIsTerminal));
-            }
-
-            files.push(UploadFile { name, content: Box::new(io::stdin()) });
-            continue;
-        }
-
-        let file = File::open(path).context(CliError::Open { path: path.clone() })?;
-        let metadata = file.metadata().context(CliError::Open { path: path.clone() })?;
-        if !metadata.is_file() {
-            return Err(Report::new(CliError::NotAFile { path: path.clone() }));
-        }
-
-        let name = path.file_name().map(|name| name.to_string_lossy().into_owned());
-        files.push(UploadFile { name, content: Box::new(file) });
-    }
-
-    if let Some(Some(_)) = stdin_name {
-        return Err(Report::new(CliError::NameWithoutStdin));
-    }
-
-    Ok(files)
 }
 
 /// Messages of every report in the tree and of each one's error sources.

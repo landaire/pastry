@@ -19,6 +19,9 @@ pub struct Manifest {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct FileRecord {
+    /// Directory that holds the file. `None` puts it at the top of the paste.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub directory: Option<Directory>,
     pub name: Option<FileName>,
     pub media_type: MediaType,
     /// Size of the plain text.
@@ -93,13 +96,9 @@ impl FileName {
         const MAX_BYTES: usize = 255;
 
         let base = raw.rsplit(['/', '\\']).next().unwrap_or(raw);
-        let cleaned: String = base.chars().filter(|character| !character.is_control()).collect();
-        let trimmed = cleaned.trim();
-        if trimmed.is_empty() || trimmed == "." || trimmed == ".." {
-            return None;
-        }
+        let cleaned = clean_component(base)?;
 
-        Some(Self(truncate(trimmed, MAX_BYTES).to_owned()))
+        Some(Self(truncate(&cleaned, MAX_BYTES).to_owned()))
     }
 
     pub fn as_str(&self) -> &str {
@@ -116,6 +115,52 @@ impl FileName {
 impl fmt::Display for FileName {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0)
+    }
+}
+
+/// Directory of a file within a paste, such as `src/bin`: names without
+/// control characters, separated by `/`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Directory(String);
+
+impl Directory {
+    /// The directories of an uploaded file's path: every name before its last
+    /// `/` or `\`. Empty, `.`, and `..` names are dropped, since the path only
+    /// places the file in the paste's tree.
+    pub fn parse(path: &str) -> Option<Self> {
+        // The file tree has a line for each directory, so the depth bounds
+        // its size along with the number of files.
+        const MAX_DEPTH: usize = 32;
+        const MAX_BYTES: usize = 1024;
+        const MAX_NAME_BYTES: usize = 255;
+
+        let (directories, _) = path.rsplit_once(['/', '\\'])?;
+
+        // Names past a limit are dropped whole rather than cut.
+        let mut directory = String::new();
+        for name in directories.split(['/', '\\']).filter_map(clean_component).take(MAX_DEPTH) {
+            let name = truncate(&name, MAX_NAME_BYTES);
+            let separator = usize::from(!directory.is_empty());
+            if directory.len() + separator + name.len() > MAX_BYTES {
+                break;
+            }
+            if separator == 1 {
+                directory.push('/');
+            }
+            directory.push_str(name);
+        }
+
+        (!directory.is_empty()).then_some(Self(directory))
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Names of the directories from the top of the paste down.
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.0.split('/')
     }
 }
 
@@ -239,6 +284,18 @@ impl ObjectName {
     }
 }
 
+/// One name of a path without control characters or surrounding spaces.
+/// `None` for a name that is empty, `.`, or `..`.
+fn clean_component(raw: &str) -> Option<String> {
+    let cleaned: String = raw.chars().filter(|character| !character.is_control()).collect();
+    let trimmed = cleaned.trim();
+    if trimmed.is_empty() || trimmed == "." || trimmed == ".." {
+        return None;
+    }
+
+    Some(trimmed.to_owned())
+}
+
 /// Longest prefix of `text` that fits in `max_bytes` without splitting a character.
 fn truncate(text: &str, max_bytes: usize) -> &str {
     if text.len() <= max_bytes {
@@ -262,6 +319,28 @@ mod tests {
         let results: Vec<String> = inputs.iter().map(|input| format!("{input:?} -> {:?}", FileName::parse(input))).collect();
 
         insta::assert_snapshot!(results.join("\n"));
+    }
+
+    #[test]
+    fn parses_directories() {
+        let inputs = ["main.rs", "src/lib.rs", "src/bin/main.rs", "C:\\Users\\a\\notes.txt", "./a/../b//c/ d /x", "dir/", "/abs/x"];
+
+        let results: Vec<String> = inputs.iter().map(|input| format!("{input:?} -> {:?}", Directory::parse(input))).collect();
+
+        insta::assert_snapshot!(results.join("\n"));
+    }
+
+    #[test]
+    fn limits_directory_length() {
+        let path = format!("{}/file", vec!["a".repeat(300); 5].join("/"));
+
+        let lengths: Vec<usize> = Directory::parse(&path).unwrap().names().map(str::len).collect();
+
+        // Each name is cut to 255 bytes, and the fifth would pass 1024 in all.
+        assert_eq!(lengths, [255, 255, 255, 255]);
+
+        let deep = format!("{}/file", vec!["d"; 40].join("/"));
+        assert_eq!(Directory::parse(&deep).unwrap().names().count(), 32);
     }
 
     #[test]

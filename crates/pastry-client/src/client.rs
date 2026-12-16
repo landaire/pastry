@@ -82,6 +82,7 @@ impl fmt::Debug for DeviceToken {
 
 pub struct UploadFile {
     /// Name shown on the paste. It also selects the highlighting language.
+    /// A relative path such as `src/main.rs` puts the file in a directory.
     pub name: Option<String>,
     pub content: Box<dyn Read>,
 }

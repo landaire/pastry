@@ -1,7 +1,7 @@
 # pastry
 
 - `cat thing | pastry` prints a link to a paste.
-- Paste code, markdown, images, videos, PDFs, or anything else. Several files in one paste get one tab each.
+- Paste code, markdown, images, videos, PDFs, or anything else. Several files in one paste get one tab each. A directory gets a file tree.
 - Code gets syntax highlighting and language detection. Markdown is rendered, including [Mermaid](https://mermaid.js.org) diagrams.
 - Pastes are private by default. A private paste is encrypted, and its link holds the only key.
 - Only you can upload. Each machine logs in once with `pastry login`, which you approve in your browser.
@@ -19,6 +19,12 @@ Paste files. Each file gets a tab, and file names pick the highlighting:
 
 ```
 pastry main.rs README.md screenshot.png
+```
+
+Paste a directory. The page shows its files as a tree. Hidden files and files that `.gitignore` excludes are left out:
+
+```
+pastry src/
 ```
 
 Name standard input, set a title, or pick the language yourself:

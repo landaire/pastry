@@ -16,6 +16,7 @@ mod paste;
 mod range;
 mod sniff;
 mod store;
+mod tree;
 mod upload;
 mod view;
 

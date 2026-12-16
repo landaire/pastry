@@ -11,9 +11,13 @@ use crate::id::PasteId;
 /// JSON [`CreatedPaste`]. Uploads need an `Authorization: Bearer` token.
 pub const UPLOAD_PATH: &str = "/api/pastes";
 
+/// Most files one paste holds.
+pub const MAX_FILES: usize = 500;
+
 /// Field names of an upload form.
 pub mod field {
-    /// One file of the paste. The part's file name names the file.
+    /// One file of the paste. The part's file name names the file. A relative
+    /// path such as `src/main.rs` puts the file in a directory.
     pub const FILE: &str = "file";
 
     /// Text typed into the web form, uploaded as a file named by [`NAME`].

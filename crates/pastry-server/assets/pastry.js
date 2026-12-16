@@ -1,14 +1,15 @@
 // Switches between the files of a paste without reloading the page. Once the
 // page has loaded, the pages of small files are fetched ahead of time, and
-// other files' pages when the pointer or focus reaches their tab. A clicked
-// tab's main element replaces the shown one. Without this script the tabs are
-// plain links.
+// other files' pages when the pointer or focus reaches their link. A clicked
+// link's main element replaces the shown one. Without this script the file
+// tabs and the file tree are plain links.
 
-const TAB = "[data-file-tabs] a";
+const FILE_LINK = "[data-files] a";
 
-// Total size of the files fetched ahead of time, so that a paste of large
-// files is not downloaded whole.
+// Total size and number of the files fetched ahead of time, so that a paste
+// of large or many files is not downloaded whole.
 const PREFETCH_BYTES = 1 << 20;
+const PREFETCH_PAGES = 20;
 
 // Pages by address without fragment, as promises of { main, title }. Pastes
 // do not change, so a page is fetched at most once.
@@ -49,15 +50,15 @@ function clearBusy(main) {
   }
 }
 
-// `tab` is the clicked tab, or null for a history step.
-async function show(key, tab) {
+// `link` is the clicked file link, or null for a history step.
+async function show(key, link) {
   const request = ++latest;
-  // Styled as loading, with only the latest clicked tab marked. A page that
+  // Styled as loading, with only the latest clicked link marked. A page that
   // is already loaded replaces it before the next paint.
   const current = document.querySelector("main");
   clearBusy(current);
   current.setAttribute("aria-busy", "true");
-  tab?.setAttribute("aria-busy", "true");
+  link?.setAttribute("aria-busy", "true");
 
   const page = await load(key).catch(() => null);
   // A later click or history step supersedes this one.
@@ -69,55 +70,73 @@ async function show(key, tab) {
     return;
   }
 
-  // The main element is kept for when its file is shown again.
+  // The main element is kept for when its file is shown again. The list of
+  // files stays scrolled where it was.
+  const files = current.querySelector("[data-files]");
+  const scroll = files && { top: files.scrollTop, left: files.scrollLeft };
   clearBusy(current);
   current.replaceWith(page.main);
   document.title = page.title;
   shown = key;
-  if (tab) {
+  const nextFiles = page.main.querySelector("[data-files]");
+  if (scroll && nextFiles) {
+    nextFiles.scrollTo(scroll);
+  }
+
+  if (link) {
     history.pushState(null, "", key);
-    // The clicked tab left the document with the old main element.
-    page.main.querySelector("[data-file-tabs] [aria-current]")?.focus({ preventScroll: true });
+    // The clicked link left the document with the old main element.
+    nextFiles?.querySelector("[aria-current]")?.focus({ preventScroll: true });
+    // From far down a long file, the next one is shown from its start.
+    const content = page.main.querySelector("[data-file-content]");
+    if (content && content.getBoundingClientRect().top < 0) {
+      content.scrollIntoView();
+    }
   } else if (location.hash) {
     document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
   }
 }
 
-function tabOf(event) {
-  return event.target instanceof Element ? event.target.closest(TAB) : null;
+function linkOf(event) {
+  return event.target instanceof Element ? event.target.closest(FILE_LINK) : null;
 }
 
 function prefetch(event) {
-  const tab = tabOf(event);
-  if (tab) {
-    load(pageKey(tab.href));
+  const link = linkOf(event);
+  if (link) {
+    load(pageKey(link.href));
   }
 }
 
 async function prefetchSmallFiles() {
-  let budget = PREFETCH_BYTES;
-  for (const tab of document.querySelectorAll(TAB)) {
-    const bytes = Number(tab.dataset.bytes);
-    if (bytes <= budget) {
-      budget -= bytes;
-      await load(pageKey(tab.href)).catch(() => {});
+  let bytes = PREFETCH_BYTES;
+  let count = PREFETCH_PAGES;
+  for (const link of document.querySelectorAll(FILE_LINK)) {
+    const size = Number(link.dataset.bytes);
+    if (count === 0) {
+      return;
+    }
+    if (size <= bytes) {
+      bytes -= size;
+      count -= 1;
+      await load(pageKey(link.href)).catch(() => {});
     }
   }
 }
 
 const main = document.querySelector("main");
-if (main && document.querySelector(TAB)) {
+if (main && document.querySelector(FILE_LINK)) {
   pages.set(shown, Promise.resolve({ main, title: document.title }));
 
   document.addEventListener("pointerover", prefetch);
   document.addEventListener("focusin", prefetch);
   document.addEventListener("click", (event) => {
-    const tab = tabOf(event);
-    if (!tab || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    const link = linkOf(event);
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
     event.preventDefault();
-    show(pageKey(tab.href), tab);
+    show(pageKey(link.href), link);
   });
   // Steps between fragments of one page need no fetch.
   window.addEventListener("popstate", () => {

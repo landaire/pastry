@@ -1,0 +1,11 @@
+---
+source: crates/pastry-server/src/paste.rs
+expression: "results.join(\"\\n\")"
+---
+"main.rs" -> None
+"src/lib.rs" -> Some(Directory("src"))
+"src/bin/main.rs" -> Some(Directory("src/bin"))
+"C:\\Users\\a\\notes.txt" -> Some(Directory("C:/Users/a"))
+"./a/../b//c/ d /x" -> Some(Directory("a/b/c/d"))
+"dir/" -> Some(Directory("dir"))
+"/abs/x" -> Some(Directory("abs"))

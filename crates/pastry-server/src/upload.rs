@@ -3,6 +3,7 @@ use std::sync::Arc;
 use axum::extract::Multipart;
 use axum::extract::multipart::Field;
 use jiff::Timestamp;
+use pastry_core::MAX_FILES;
 use pastry_core::PasteId;
 use pastry_core::Visibility;
 use pastry_core::field;
@@ -12,6 +13,7 @@ use crate::blobs::WrittenBlob;
 use crate::error::StoreError;
 use crate::error::UploadError;
 use crate::highlight::Highlighter;
+use crate::paste::Directory;
 use crate::paste::FileName;
 use crate::paste::FileRecord;
 use crate::paste::Language;
@@ -23,9 +25,17 @@ use crate::store::Store;
 
 struct ReceivedFile {
     name: Option<FileName>,
+    directory: Option<Directory>,
     from_text_field: bool,
     object: ObjectName,
     blob: WrittenBlob,
+}
+
+/// Name and directory of the text field's file, from the name field.
+#[derive(Default)]
+struct TextPath {
+    name: Option<FileName>,
+    directory: Option<Directory>,
 }
 
 /// Reads an upload form, storing each file as it arrives, and records the
@@ -52,13 +62,11 @@ async fn receive_files(
     highlighter: Arc<Highlighter>,
     stored: &mut Vec<ObjectName>,
 ) -> Result<PasteId, UploadError> {
-    const MAX_FILES: usize = 100;
-
     let mut visibility = Visibility::Private;
     let mut draft: Option<Draft> = None;
     let mut title = None;
     let mut language = None;
-    let mut text_name = None;
+    let mut text_path = TextPath::default();
     let mut files: Vec<ReceivedFile> = Vec::new();
 
     while let Some(mut part) = multipart.next_field().await? {
@@ -74,7 +82,9 @@ async fn receive_files(
                 }
 
                 let from_text_field = part_name == field::TEXT;
-                let name = if from_text_field { None } else { part.file_name().and_then(FileName::parse) };
+                let path = if from_text_field { None } else { part.file_name() };
+                let name = path.and_then(FileName::parse);
+                let directory = path.and_then(Directory::parse);
 
                 // The visibility is settled by the first file, which decides
                 // whether the files are encrypted.
@@ -99,7 +109,7 @@ async fn receive_files(
 
                 let blob = writer.finish().await?;
                 stored.push(object.clone());
-                files.push(ReceivedFile { name, from_text_field, object, blob });
+                files.push(ReceivedFile { name, directory, from_text_field, object, blob });
             }
             field::VISIBILITY => {
                 if draft.is_some() {
@@ -108,7 +118,10 @@ async fn receive_files(
                 visibility = small_text(part, field::VISIBILITY).await?.trim().parse()?;
             }
             field::TITLE => title = Title::parse(&small_text(part, field::TITLE).await?),
-            field::NAME => text_name = FileName::parse(&small_text(part, field::NAME).await?),
+            field::NAME => {
+                let path = small_text(part, field::NAME).await?;
+                text_path = TextPath { name: FileName::parse(&path), directory: Directory::parse(&path) };
+            }
             field::LANGUAGE => {
                 let token = small_text(part, field::LANGUAGE).await?;
                 if !token.trim().is_empty() {
@@ -128,7 +141,7 @@ async fn receive_files(
     };
 
     let manifest = tokio::task::spawn_blocking(move || {
-        let files = files.into_iter().map(|file| describe(&highlighter, file, text_name.as_ref(), language.as_ref())).collect();
+        let files = files.into_iter().map(|file| describe(&highlighter, file, &text_path, language.as_ref())).collect();
         Manifest { title, files }
     })
     .await?;
@@ -150,8 +163,8 @@ async fn discard(writer: BlobWriter) {
     }
 }
 
-fn describe(highlighter: &Highlighter, file: ReceivedFile, text_name: Option<&FileName>, language: Option<&Language>) -> FileRecord {
-    let name = if file.from_text_field { text_name.cloned() } else { file.name };
+fn describe(highlighter: &Highlighter, file: ReceivedFile, text_path: &TextPath, language: Option<&Language>) -> FileRecord {
+    let (name, directory) = if file.from_text_field { (text_path.name.clone(), text_path.directory.clone()) } else { (file.name, file.directory) };
     let sniffed = &file.blob.sniffed;
     let media_type = sniffed.media_type(name.as_ref());
 
@@ -160,7 +173,7 @@ fn describe(highlighter: &Highlighter, file: ReceivedFile, text_name: Option<&Fi
         None => None,
     };
 
-    FileRecord { name, media_type, size: file.blob.size, object: file.object, language }
+    FileRecord { directory, name, media_type, size: file.blob.size, object: file.object, language }
 }
 
 /// Reads a short text field without holding more than a few kilobytes.

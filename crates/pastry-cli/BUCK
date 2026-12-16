@@ -7,6 +7,7 @@ pastry_rust_binary(
         "//crates/pastry-client:pastry-client",
         "//crates/pastry-core:pastry-core",
         "//third-party/rust:clap",
+        "//third-party/rust:ignore",
         "//third-party/rust:rootcause",
         "//third-party/rust:serde",
         "//third-party/rust:thiserror",
