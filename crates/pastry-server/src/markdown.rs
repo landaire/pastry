@@ -20,11 +20,6 @@ use crate::error::DiagramError;
 use crate::highlight::Highlighter;
 use crate::highlight::escape;
 
-/// Characters escaped in the `data:` address of a drawn diagram. `%` and `#`
-/// would change the data, the URL parser drops tabs and newlines, and `"` and
-/// `&` would end or change the HTML attribute.
-const DIAGRAM_URL: &AsciiSet = &CONTROLS.add(b'%').add(b'#').add(b'"').add(b'&');
-
 /// A Markdown document rendered to HTML.
 pub struct Document {
     pub html: String,
@@ -60,6 +55,69 @@ struct OpenHeading<'a> {
     classes: Vec<CowStr<'a>>,
     attrs: Vec<(CowStr<'a>, Option<CowStr<'a>>)>,
     text: String,
+}
+
+/// Heading anchors given out in one document.
+#[derive(Default)]
+struct Anchors {
+    used: HashSet<String>,
+
+    /// Next suffix to try for each base ID, so that many equal headings take
+    /// linear time.
+    next_suffix: HashMap<String, usize>,
+}
+
+impl Anchors {
+    /// A new anchor for a heading with `text`. A repeated ID gets a numbered
+    /// suffix.
+    fn add(&mut self, text: &str) -> Anchor {
+        let mut base: String = text
+            .chars()
+            .flat_map(char::to_lowercase)
+            .filter_map(|character| match character {
+                ' ' => Some('-'),
+                '-' | '_' => Some(character),
+                _ if character.is_alphanumeric() => Some(character),
+                _ => None,
+            })
+            .collect();
+        if base.is_empty() {
+            base.push_str("section");
+        }
+
+        let mut anchor = base.clone();
+        let mut suffix = self.next_suffix.get(&base).copied().unwrap_or(1);
+        while self.used.contains(&anchor) {
+            anchor = format!("{base}-{suffix}");
+            suffix += 1;
+        }
+        self.next_suffix.insert(base, suffix);
+        self.used.insert(anchor.clone());
+
+        Anchor(anchor)
+    }
+}
+
+/// What is left of the diagram drawing allowed for one document. A page load
+/// waits for every diagram on the page. Laying out nodes and edges takes time
+/// that grows faster than their number, and the size of the source bounds
+/// the work for kinds of diagram without them, such as Git graphs.
+struct DiagramBudget {
+    diagrams: usize,
+    elements: usize,
+    image_bytes: usize,
+}
+
+impl DiagramBudget {
+    const MAX_DIAGRAMS: usize = 20;
+    const MAX_DIAGRAM_BYTES: usize = 16 * 1024;
+    const MAX_DIAGRAM_ELEMENTS: usize = 150;
+    const MAX_DOCUMENT_ELEMENTS: usize = 450;
+    const MAX_DOCUMENT_IMAGE_BYTES: usize = 4 * 1024 * 1024;
+
+    fn new() -> Self {
+        Self { diagrams: Self::MAX_DIAGRAMS, elements: Self::MAX_DOCUMENT_ELEMENTS, image_bytes: Self::MAX_DOCUMENT_IMAGE_BYTES }
+    }
 }
 
 /// Renders Markdown to HTML. Raw HTML in the document is shown as text,
@@ -156,47 +214,6 @@ pub fn render(text: &str, highlighter: &Highlighter) -> Document {
     Document { html, outline }
 }
 
-/// Heading anchors given out in one document.
-#[derive(Default)]
-struct Anchors {
-    used: HashSet<String>,
-
-    /// Next suffix to try for each base ID, so that many equal headings take
-    /// linear time.
-    next_suffix: HashMap<String, usize>,
-}
-
-impl Anchors {
-    /// A new anchor for a heading with `text`. A repeated ID gets a numbered
-    /// suffix.
-    fn add(&mut self, text: &str) -> Anchor {
-        let mut base: String = text
-            .chars()
-            .flat_map(char::to_lowercase)
-            .filter_map(|character| match character {
-                ' ' => Some('-'),
-                '-' | '_' => Some(character),
-                _ if character.is_alphanumeric() => Some(character),
-                _ => None,
-            })
-            .collect();
-        if base.is_empty() {
-            base.push_str("section");
-        }
-
-        let mut anchor = base.clone();
-        let mut suffix = self.next_suffix.get(&base).copied().unwrap_or(1);
-        while self.used.contains(&anchor) {
-            anchor = format!("{base}-{suffix}");
-            suffix += 1;
-        }
-        self.next_suffix.insert(base, suffix);
-        self.used.insert(anchor.clone());
-
-        Anchor(anchor)
-    }
-}
-
 /// Element ID of a footnote. The `fn:` prefix keeps it apart from heading
 /// anchors, which cannot hold `:`.
 fn footnote_id(label: &str) -> CowStr<'static> {
@@ -216,31 +233,14 @@ fn code_block_html(highlighter: &Highlighter, info: &str, code: &str) -> String 
     format!("<pre><code>{body}</code></pre>")
 }
 
-/// What is left of the diagram drawing allowed for one document. A page load
-/// waits for every diagram on the page. Laying out nodes and edges takes time
-/// that grows faster than their number, and the size of the source bounds
-/// the work for kinds of diagram without them, such as Git graphs.
-struct DiagramBudget {
-    diagrams: usize,
-    elements: usize,
-    image_bytes: usize,
-}
-
-impl DiagramBudget {
-    const MAX_DIAGRAMS: usize = 20;
-    const MAX_DIAGRAM_BYTES: usize = 16 * 1024;
-    const MAX_DIAGRAM_ELEMENTS: usize = 150;
-    const MAX_DOCUMENT_ELEMENTS: usize = 450;
-    const MAX_DOCUMENT_IMAGE_BYTES: usize = 4 * 1024 * 1024;
-
-    fn new() -> Self {
-        Self { diagrams: Self::MAX_DIAGRAMS, elements: Self::MAX_DOCUMENT_ELEMENTS, image_bytes: Self::MAX_DOCUMENT_IMAGE_BYTES }
-    }
-}
-
 /// A Mermaid diagram drawn as an image, or its source with the reason it
 /// could not be drawn.
 fn diagram_html(highlighter: &Highlighter, code: &str, budget: &mut DiagramBudget) -> String {
+    // Characters escaped in the `data:` address. `%` and `#` would change the
+    // data, the URL parser drops tabs and newlines, and `"` and `&` would end
+    // or change the HTML attribute.
+    const DIAGRAM_URL: &AsciiSet = &CONTROLS.add(b'%').add(b'#').add(b'"').add(b'&');
+
     match draw_diagram(code, budget) {
         // XSS-SAFETY: an SVG image runs no scripts, and the address escapes
         // every character that could end the attribute.
