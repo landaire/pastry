@@ -172,6 +172,10 @@ in
       virtualHosts.${cfg.domain} = {
         logFormat = "output discard";
         extraConfig = ''
+          # Raw files are sent as stored, so range requests on them stay exact.
+          @compressible not path /raw/*
+          encode @compressible zstd gzip
+
           reverse_proxy 127.0.0.1:${toString cfg.port} {
             # While a deploy restarts the server, nothing listens for a
             # moment. Connecting is retried, so visitors wait instead of
