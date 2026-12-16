@@ -183,9 +183,9 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
             nav class="flex overflow-x-auto" aria-label="files" data-file-tabs {
                 @for (index, other) in record.manifest.files.iter().enumerate() {
                     @if index == page.index {
-                        span class="shrink-0 whitespace-nowrap border border-neutral-700 border-t-2 border-t-green-500 border-b-transparent px-3 py-1 text-neutral-100 not-first:border-l-0" aria-current="page" tabindex="-1" { (file_label(other, index)) }
+                        span class="shrink-0 whitespace-nowrap border border-neutral-700 border-t-2 border-t-green-500 border-b-transparent px-3 py-1 text-neutral-100 not-first:border-l-0 focus-visible:-outline-offset-2" aria-current="page" tabindex="-1" { (file_label(other, index)) }
                     } @else {
-                        a class="shrink-0 whitespace-nowrap border border-neutral-700 bg-neutral-800 px-3 py-1 text-neutral-400 not-first:border-l-0 hover:bg-neutral-700 hover:text-neutral-100" href=(view_path(id, index)) { (file_label(other, index)) }
+                        a class="shrink-0 whitespace-nowrap border border-neutral-700 bg-neutral-800 px-3 py-1 text-neutral-400 not-first:border-l-0 hover:bg-neutral-700 hover:text-neutral-100 focus-visible:-outline-offset-2 aria-busy:animate-pulse aria-busy:border-t-green-500 aria-busy:text-neutral-100" href=(view_path(id, index)) data-bytes=(other.size.bytes()) { (file_label(other, index)) }
                     }
                 }
                 // Continues the line under the tabs to the right edge.
