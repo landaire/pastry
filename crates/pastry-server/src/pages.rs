@@ -10,6 +10,7 @@ use pastry_core::field;
 use crate::devices::Device;
 use crate::devices::UserCode;
 use crate::devices::WaitingDevice;
+use crate::markdown::Heading;
 use crate::paste::FileKind;
 use crate::paste::FileRecord;
 use crate::paste::PasteRecord;
@@ -230,8 +231,13 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
                     pre class="flex-1 px-3" { code { (html) } }
                 }
             }
-            FileView::Markdown { html } => {
-                article class={ (PANEL) " markdown px-4 py-3" } { (html) }
+            FileView::Markdown { html, outline } => {
+                div class="flex flex-col gap-3 lg:flex-row lg:items-start" {
+                    @if outline.len() > 1 {
+                        (contents(outline))
+                    }
+                    article class={ (PANEL) " markdown min-w-0 flex-1 px-4 py-3" } { (html) }
+                }
             }
             FileView::TooLarge => {
                 p class=(MUTED) { "This file is too large to show here. Use " a class=(LINK) href=(raw) { "raw" } "." }
@@ -352,6 +358,29 @@ fn code_form() -> Html {
         form method="post" action="/device/code" class="flex flex-wrap gap-2" {
             input class={ (INPUT) " min-w-0 flex-1" } type="text" name="code" placeholder="code from the device, such as BCDF-GHJK" autocomplete="off" autofocus required;
             button class="border border-neutral-600 px-3 py-1 hover:border-green-500 hover:text-green-400" type="submit" { "continue" }
+        }
+    }
+}
+
+/// Links to the headings of a Markdown document, indented by level. Beside
+/// the document on wide screens and above it otherwise.
+fn contents(outline: &[Heading]) -> Html {
+    const INDENT: [&str; 6] = ["", "pl-3", "pl-6", "pl-9", "pl-12", "pl-15"];
+
+    let Some(top) = outline.iter().map(|heading| heading.level as usize).min() else {
+        return html! {};
+    };
+
+    html! {
+        nav class={ (PANEL) " px-3 py-2 lg:sticky lg:top-3 lg:order-last lg:max-h-[calc(100vh-1.5rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto" } aria-label="contents" {
+            p class={ "mb-1 " (MUTED) } { "contents" }
+            ul {
+                @for heading in outline {
+                    li class=(INDENT[heading.level as usize - top]) {
+                        a class="block py-0.5 text-neutral-400 hover:text-green-400" href={ "#" (heading.anchor.as_str()) } { (heading.text) }
+                    }
+                }
+            }
         }
     }
 }

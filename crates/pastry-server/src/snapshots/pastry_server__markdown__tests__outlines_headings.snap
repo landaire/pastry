@@ -1,0 +1,85 @@
+---
+source: crates/pastry-server/src/markdown.rs
+expression: "format!(\"{}\\n{:#?}\", rendered.html, rendered.outline)"
+---
+<h1 id="getting-started"><a class="heading-link" href="#getting-started" aria-label="link to this section"></a>Getting started</h1>
+<h2 id="install-pastry"><a class="heading-link" href="#install-pastry" aria-label="link to this section"></a>Install <code>pastry</code></h2>
+<h2 id="install-pastry-1"><a class="heading-link" href="#install-pastry-1" aria-label="link to this section"></a>Install <code>pastry</code></h2>
+<h2 id="install-pastry-1-1"><a class="heading-link" href="#install-pastry-1-1" aria-label="link to this section"></a>install-pastry-1</h2>
+<h3 id="emphasis-a-link-and-bhtmlb"><a class="heading-link" href="#emphasis-a-link-and-bhtmlb" aria-label="link to this section"></a><em>Emphasis</em>, a <a href="https://example.com">link</a>, and &lt;b&gt;html&lt;/b&gt;</h3>
+<h4 id="unicode-2-text"><a class="heading-link" href="#unicode-2-text" aria-label="link to this section"></a>Unicode 2 Text</h4>
+<h1 id="section"><a class="heading-link" href="#section" aria-label="link to this section"></a></h1>
+<h2 id="section-1"><a class="heading-link" href="#section-1" aria-label="link to this section"></a>!!!</h2>
+<h2 id="setext-heading"><a class="heading-link" href="#setext-heading" aria-label="link to this section"></a>Setext
+heading</h2>
+<h2 id="note"><a class="heading-link" href="#note" aria-label="link to this section"></a>Note</h2>
+<p>Text with a footnote<sup class="footnote-reference"><a href="#fn:note">1</a></sup>.</p>
+<div class="footnote-definition" id="fn:note"><sup class="footnote-definition-label">1</sup>
+<p>The footnote.</p>
+</div>
+
+[
+    Heading {
+        level: H1,
+        text: "Getting started",
+        anchor: Anchor(
+            "getting-started",
+        ),
+    },
+    Heading {
+        level: H2,
+        text: "Install pastry",
+        anchor: Anchor(
+            "install-pastry",
+        ),
+    },
+    Heading {
+        level: H2,
+        text: "Install pastry",
+        anchor: Anchor(
+            "install-pastry-1",
+        ),
+    },
+    Heading {
+        level: H2,
+        text: "install-pastry-1",
+        anchor: Anchor(
+            "install-pastry-1-1",
+        ),
+    },
+    Heading {
+        level: H3,
+        text: "Emphasis, a link, and <b>html</b>",
+        anchor: Anchor(
+            "emphasis-a-link-and-bhtmlb",
+        ),
+    },
+    Heading {
+        level: H4,
+        text: "Unicode 2 Text",
+        anchor: Anchor(
+            "unicode-2-text",
+        ),
+    },
+    Heading {
+        level: H2,
+        text: "!!!",
+        anchor: Anchor(
+            "section-1",
+        ),
+    },
+    Heading {
+        level: H2,
+        text: "Setext heading",
+        anchor: Anchor(
+            "setext-heading",
+        ),
+    },
+    Heading {
+        level: H2,
+        text: "Note",
+        anchor: Anchor(
+            "note",
+        ),
+    },
+]

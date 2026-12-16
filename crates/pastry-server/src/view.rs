@@ -6,6 +6,7 @@ use crate::error::ViewError;
 use crate::highlight::Highlighter;
 use crate::highlight::escape;
 use crate::markdown;
+use crate::markdown::Heading;
 use crate::paste::FileKind;
 use crate::store::OpenedPaste;
 use crate::store::Store;
@@ -13,7 +14,7 @@ use crate::store::Store;
 /// What the paste page shows for one file.
 pub enum FileView {
     Code { html: Html, lines: usize },
-    Markdown { html: Html },
+    Markdown { html: Html, outline: Vec<Heading> },
     TooLarge,
     Image,
     Video,
@@ -63,9 +64,10 @@ pub async fn file_view(
     let language = if size <= MAX_HIGHLIGHT_BYTES { file.language.clone() } else { None };
 
     let view = tokio::task::spawn_blocking(move || {
-        // XSS-SAFETY: the Markdown renderer escapes raw HTML in the document.
         if render_markdown {
-            return FileView::Markdown { html: Html::from_already_escaped(markdown::render(&text, &highlighter)) };
+            let document = markdown::render(&text, &highlighter);
+            // XSS-SAFETY: the Markdown renderer escapes raw HTML in the document.
+            return FileView::Markdown { html: Html::from_already_escaped(document.html), outline: document.outline };
         }
 
         let lines = text.lines().count().max(1);
