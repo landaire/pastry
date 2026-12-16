@@ -177,14 +177,16 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
         }
 
         @if record.manifest.files.len() > 1 {
-            nav class="flex flex-wrap border-b border-neutral-700" {
+            nav class="flex overflow-x-auto" aria-label="files" {
                 @for (index, other) in record.manifest.files.iter().enumerate() {
                     @if index == page.index {
-                        span class="bg-neutral-300 px-2 text-black" { (file_label(other, index)) }
+                        span class="shrink-0 whitespace-nowrap border border-neutral-700 border-t-2 border-t-green-500 border-b-transparent px-3 py-1 text-neutral-100 not-first:border-l-0" aria-current="page" { (file_label(other, index)) }
                     } @else {
-                        a class="px-2 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100" href=(view_path(id, index)) { (file_label(other, index)) }
+                        a class="shrink-0 whitespace-nowrap border border-neutral-700 bg-neutral-800 px-3 py-1 text-neutral-400 not-first:border-l-0 hover:bg-neutral-700 hover:text-neutral-100" href=(view_path(id, index)) { (file_label(other, index)) }
                     }
                 }
+                // Continues the line under the tabs to the right edge.
+                span class="min-w-0 flex-1 border-b border-neutral-700" {}
             }
         }
 
