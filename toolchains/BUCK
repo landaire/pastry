@@ -35,6 +35,9 @@ system_python_toolchain(
 system_rust_toolchain(
     name = "rust",
     default_edition = "2024",
+    # The Nix package sets pastry.rust_opt_level to 3. Builds in the devenv
+    # shell stay unoptimized, which compiles faster.
+    rustc_flags = ["-Copt-level=" + read_root_config("pastry", "rust_opt_level", "0")],
     visibility = ["PUBLIC"],
 )
 

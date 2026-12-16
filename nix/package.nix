@@ -38,6 +38,7 @@ let
       cc = ${llvmPackages.clang}/bin/clang
       cxx = ${llvmPackages.clang}/bin/clang++
       tailwindcss = ${tailwindcss_4}/bin/tailwindcss
+      rust_opt_level = 3
       crate_sources = crate-sources
   '';
 in
