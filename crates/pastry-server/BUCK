@@ -27,6 +27,7 @@ pastry_rust_library(
         "//third-party/rust:infer",
         "//third-party/rust:jiff",
         "//third-party/rust:maud",
+        "//third-party/rust:mermaid-rs-renderer",
         "//third-party/rust:mime_guess",
         "//third-party/rust:object_store",
         "//third-party/rust:percent-encoding",

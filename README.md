@@ -2,7 +2,7 @@
 
 - `cat thing | pastry` prints a link to a paste.
 - Paste code, markdown, images, videos, PDFs, or anything else. Several files in one paste get one tab each.
-- Code gets syntax highlighting and language detection. Markdown is rendered.
+- Code gets syntax highlighting and language detection. Markdown is rendered, including [Mermaid](https://mermaid.js.org) diagrams.
 - Pastes are private by default. A private paste is encrypted, and its link holds the only key.
 - Only you can upload. Each machine logs in once with `pastry login`, which you approve in your browser.
 - `pastry --public` gives a paste a short number like `P12` and lists it on the front page.

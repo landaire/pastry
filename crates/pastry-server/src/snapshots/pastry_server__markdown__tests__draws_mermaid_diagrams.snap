@@ -1,0 +1,6 @@
+---
+source: crates/pastry-server/src/markdown.rs
+expression: "format!(\"{}[svg]{}\", &html[..start], &html[end..])"
+---
+<p class="diagram"><img src="data:image/svg+xml,[svg]" alt="Mermaid diagram"></p><pre><code>not a diagram
+</code></pre><p class="diagram-error">This diagram could not be drawn: unexpected token 'not a diagram' at 1:1; expected unknown or missing Mermaid diagram header</p>

@@ -366,6 +366,99 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "anyhow-1.0.105.crate",
+    sha256 = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902",
+    strip_prefix = "anyhow-1.0.105",
+    urls = ["https://static.crates.io/crates/anyhow/1.0.105/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "anyhow-1",
+    srcs = [":anyhow-1.0.105.crate"],
+    crate = "anyhow",
+    crate_root = "anyhow-1.0.105.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "anyhow",
+        "CARGO_CRATE_NAME": "anyhow",
+        "CARGO_MANIFEST_DIR": "anyhow-1.0.105.crate",
+        "CARGO_PKG_AUTHORS": "David Tolnay <dtolnay@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Flexible concrete Error type built on std::error::Error",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "anyhow",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/dtolnay/anyhow",
+        "CARGO_PKG_RUST_VERSION": "1.68",
+        "CARGO_PKG_VERSION": "1.0.105",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "0",
+        "CARGO_PKG_VERSION_PATCH": "105",
+        "CARGO_PKG_VERSION_PRE": "",
+        "OUT_DIR": "$(location :anyhow-1-build-script-run[out_dir])",
+    },
+    features = [
+        "default",
+        "std",
+    ],
+    rustc_flags = ["@$(location :anyhow-1-build-script-run[rustc_flags])"],
+    visibility = [],
+)
+
+cargo.rust_binary(
+    name = "anyhow-1-build-script-build",
+    srcs = [":anyhow-1.0.105.crate"],
+    crate = "build_script_build",
+    crate_root = "anyhow-1.0.105.crate/build.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "build-script-build",
+        "CARGO_CRATE_NAME": "build_script_build",
+        "CARGO_MANIFEST_DIR": "anyhow-1.0.105.crate",
+        "CARGO_PKG_AUTHORS": "David Tolnay <dtolnay@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Flexible concrete Error type built on std::error::Error",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "anyhow",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/dtolnay/anyhow",
+        "CARGO_PKG_RUST_VERSION": "1.68",
+        "CARGO_PKG_VERSION": "1.0.105",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "0",
+        "CARGO_PKG_VERSION_PATCH": "105",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
+    ],
+    visibility = [],
+)
+
+buildscript_run(
+    name = "anyhow-1-build-script-run",
+    package_name = "anyhow",
+    buildscript_rule = ":anyhow-1-build-script-build",
+    env = {
+        "CARGO_PKG_AUTHORS": "David Tolnay <dtolnay@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Flexible concrete Error type built on std::error::Error",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/dtolnay/anyhow",
+        "CARGO_PKG_RUST_VERSION": "1.68",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "0",
+        "CARGO_PKG_VERSION_PATCH": "105",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
+    ],
+    version = "1.0.105",
+)
+
+http_archive(
     name = "async-trait-0.1.92.crate",
     sha256 = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667",
     strip_prefix = "async-trait-0.1.92",
@@ -1580,6 +1673,41 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "core_maths-0.1.1.crate",
+    sha256 = "77745e017f5edba1a9c1d854f6f3a52dac8a12dd5af5d2f54aecf61e43d80d30",
+    strip_prefix = "core_maths-0.1.1",
+    urls = ["https://static.crates.io/crates/core_maths/0.1.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "core_maths-0.1",
+    srcs = [":core_maths-0.1.1.crate"],
+    crate = "core_maths",
+    crate_root = "core_maths-0.1.1.crate/src/lib.rs",
+    edition = "2015",
+    env = {
+        "CARGO_BIN_NAME": "core_maths",
+        "CARGO_CRATE_NAME": "core_maths",
+        "CARGO_MANIFEST_DIR": "core_maths-0.1.1.crate",
+        "CARGO_PKG_AUTHORS": "Robert Bastian <me@robertbastian.dev",
+        "CARGO_PKG_DESCRIPTION": "Extension trait for full float functionality in `#[no_std]` backed by `libm`.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "core_maths",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/robertbastian/core_maths",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.1.1",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+    deps = [":libm-0.2"],
+)
+
+http_archive(
     name = "cpubits-0.1.1.crate",
     sha256 = "15b85f9c39137c3a891689859392b1bd49812121d0d61c9caf00d46ed5ce06ae",
     strip_prefix = "cpubits-0.1.1",
@@ -2623,6 +2751,99 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_PRE": "",
     },
     visibility = [],
+)
+
+http_archive(
+    name = "fontconfig-parser-0.5.9.crate",
+    sha256 = "371ed091fc542446597d799cc6fe2839f763edd49b89208b4cad2973674452dd",
+    strip_prefix = "fontconfig-parser-0.5.9",
+    urls = ["https://static.crates.io/crates/fontconfig-parser/0.5.9/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "fontconfig-parser-0.5",
+    srcs = [":fontconfig-parser-0.5.9.crate"],
+    crate = "fontconfig_parser",
+    crate_root = "fontconfig-parser-0.5.9.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "fontconfig_parser",
+        "CARGO_CRATE_NAME": "fontconfig_parser",
+        "CARGO_MANIFEST_DIR": "fontconfig-parser-0.5.9.crate",
+        "CARGO_PKG_AUTHORS": "",
+        "CARGO_PKG_DESCRIPTION": "fontconfig file parser in pure Rust",
+        "CARGO_PKG_HOMEPAGE": "https://github.com/Riey/fontconfig-parser",
+        "CARGO_PKG_NAME": "fontconfig-parser",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/Riey/fontconfig-parser",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.5.9",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "5",
+        "CARGO_PKG_VERSION_PATCH": "9",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+    deps = [":roxmltree-0.21"],
+)
+
+http_archive(
+    name = "fontdb-0.23.0.crate",
+    sha256 = "457e789b3d1202543297a350643cf459f836cade38934e7a4cf6a39e7cde2905",
+    strip_prefix = "fontdb-0.23.0",
+    urls = ["https://static.crates.io/crates/fontdb/0.23.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "fontdb-0.23",
+    srcs = [":fontdb-0.23.0.crate"],
+    crate = "fontdb",
+    crate_root = "fontdb-0.23.0.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "fontdb",
+        "CARGO_CRATE_NAME": "fontdb",
+        "CARGO_MANIFEST_DIR": "fontdb-0.23.0.crate",
+        "CARGO_PKG_AUTHORS": "Yevhenii Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "A simple, in-memory font database with CSS-like queries.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "fontdb",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/fontdb",
+        "CARGO_PKG_RUST_VERSION": "1.60",
+        "CARGO_PKG_VERSION": "0.23.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "23",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "fontconfig",
+        "fontconfig-parser",
+        "fs",
+        "memmap",
+        "memmap2",
+        "std",
+    ],
+    platform = {
+        "linux-arm64": dict(
+            deps = [":fontconfig-parser-0.5"],
+        ),
+        "linux-x86_64": dict(
+            deps = [":fontconfig-parser-0.5"],
+        ),
+    },
+    visibility = [],
+    deps = [
+        ":log-0.4",
+        ":memmap2-0.9",
+        ":slotmap-1",
+        ":tinyvec-1",
+        ":ttf-parser-0.25",
+    ],
 )
 
 http_archive(
@@ -4638,6 +4859,44 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "json5-1.3.8.crate",
+    sha256 = "6c1d229cedc4e210dd2e2a6cdc59e36ce28e7338fb69367d0d2566e26de7d599",
+    strip_prefix = "json5-1.3.8",
+    urls = ["https://static.crates.io/crates/json5/1.3.8/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "json5-1",
+    srcs = [":json5-1.3.8.crate"],
+    crate = "json5",
+    crate_root = "json5-1.3.8.crate/src/lib.rs",
+    edition = "2024",
+    env = {
+        "CARGO_BIN_NAME": "json5",
+        "CARGO_CRATE_NAME": "json5",
+        "CARGO_MANIFEST_DIR": "json5-1.3.8.crate",
+        "CARGO_PKG_AUTHORS": "Callum Oakley <hello@callumoakley.net>",
+        "CARGO_PKG_DESCRIPTION": "A Rust JSON5 serializer and deserializer which speaks Serde.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "json5",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/callum-oakley/json5-rs",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "1.3.8",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "3",
+        "CARGO_PKG_VERSION_PATCH": "8",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+    deps = [
+        ":serde-1",
+        ":ucd-trie-0.1",
+    ],
+)
+
+http_archive(
     name = "lazy_static-1.5.1.crate",
     sha256 = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb",
     strip_prefix = "lazy_static-1.5.1",
@@ -4765,6 +5024,99 @@ buildscript_run(
         "std",
     ],
     version = "0.2.191",
+)
+
+http_archive(
+    name = "libm-0.2.16.crate",
+    sha256 = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981",
+    strip_prefix = "libm-0.2.16",
+    urls = ["https://static.crates.io/crates/libm/0.2.16/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "libm-0.2",
+    srcs = [":libm-0.2.16.crate"],
+    crate = "libm",
+    crate_root = "libm-0.2.16.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "libm",
+        "CARGO_CRATE_NAME": "libm",
+        "CARGO_MANIFEST_DIR": "libm-0.2.16.crate",
+        "CARGO_PKG_AUTHORS": "Alex Crichton <alex@alexcrichton.com>:Amanieu d'Antras <amanieu@gmail.com>:Jorge Aparicio <japaricious@gmail.com>:Trevor Gross <tg@trevorgross.com>",
+        "CARGO_PKG_DESCRIPTION": "libm in pure Rust",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "libm",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/rust-lang/compiler-builtins",
+        "CARGO_PKG_RUST_VERSION": "1.63",
+        "CARGO_PKG_VERSION": "0.2.16",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "2",
+        "CARGO_PKG_VERSION_PATCH": "16",
+        "CARGO_PKG_VERSION_PRE": "",
+        "OUT_DIR": "$(location :libm-0.2-build-script-run[out_dir])",
+    },
+    features = [
+        "arch",
+        "default",
+    ],
+    rustc_flags = ["@$(location :libm-0.2-build-script-run[rustc_flags])"],
+    visibility = [],
+)
+
+cargo.rust_binary(
+    name = "libm-0.2-build-script-build",
+    srcs = [":libm-0.2.16.crate"],
+    crate = "build_script_build",
+    crate_root = "libm-0.2.16.crate/build.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "build-script-build",
+        "CARGO_CRATE_NAME": "build_script_build",
+        "CARGO_MANIFEST_DIR": "libm-0.2.16.crate",
+        "CARGO_PKG_AUTHORS": "Alex Crichton <alex@alexcrichton.com>:Amanieu d'Antras <amanieu@gmail.com>:Jorge Aparicio <japaricious@gmail.com>:Trevor Gross <tg@trevorgross.com>",
+        "CARGO_PKG_DESCRIPTION": "libm in pure Rust",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "libm",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/rust-lang/compiler-builtins",
+        "CARGO_PKG_RUST_VERSION": "1.63",
+        "CARGO_PKG_VERSION": "0.2.16",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "2",
+        "CARGO_PKG_VERSION_PATCH": "16",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "arch",
+        "default",
+    ],
+    visibility = [],
+)
+
+buildscript_run(
+    name = "libm-0.2-build-script-run",
+    package_name = "libm",
+    buildscript_rule = ":libm-0.2-build-script-build",
+    env = {
+        "CARGO_PKG_AUTHORS": "Alex Crichton <alex@alexcrichton.com>:Amanieu d'Antras <amanieu@gmail.com>:Jorge Aparicio <japaricious@gmail.com>:Trevor Gross <tg@trevorgross.com>",
+        "CARGO_PKG_DESCRIPTION": "libm in pure Rust",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/rust-lang/compiler-builtins",
+        "CARGO_PKG_RUST_VERSION": "1.63",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "2",
+        "CARGO_PKG_VERSION_PATCH": "16",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "arch",
+        "default",
+    ],
+    version = "0.2.16",
 )
 
 http_archive(
@@ -5277,6 +5629,92 @@ cargo.rust_library(
         "std",
     ],
     visibility = [],
+)
+
+http_archive(
+    name = "memmap2-0.9.12.crate",
+    sha256 = "6b0ca1155a9ecc25aa12e8313a119f32edf0255fea2f44839c4ac0a12b2ac157",
+    strip_prefix = "memmap2-0.9.12",
+    urls = ["https://static.crates.io/crates/memmap2/0.9.12/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "memmap2-0.9",
+    srcs = [":memmap2-0.9.12.crate"],
+    crate = "memmap2",
+    crate_root = "memmap2-0.9.12.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "memmap2",
+        "CARGO_CRATE_NAME": "memmap2",
+        "CARGO_MANIFEST_DIR": "memmap2-0.9.12.crate",
+        "CARGO_PKG_AUTHORS": "Dan Burkert <dan@danburkert.com>:Yevhenii Reizner <razrfalcon@gmail.com>:The Contributors",
+        "CARGO_PKG_DESCRIPTION": "Cross-platform Rust API for memory-mapped file IO",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "memmap2",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/memmap2-rs",
+        "CARGO_PKG_RUST_VERSION": "1.65",
+        "CARGO_PKG_VERSION": "0.9.12",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "9",
+        "CARGO_PKG_VERSION_PATCH": "12",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+    deps = [":libc-0.2"],
+)
+
+alias(
+    name = "mermaid-rs-renderer",
+    actual = ":mermaid-rs-renderer-0.3",
+    visibility = ["PUBLIC"],
+)
+
+http_archive(
+    name = "mermaid-rs-renderer-0.3.1.crate",
+    sha256 = "6cb5b469222ce6b9896edf0a969cf68464f5a028ef394fd6643f00bd943df117",
+    strip_prefix = "mermaid-rs-renderer-0.3.1",
+    urls = ["https://static.crates.io/crates/mermaid-rs-renderer/0.3.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "mermaid-rs-renderer-0.3",
+    srcs = [":mermaid-rs-renderer-0.3.1.crate"],
+    crate = "mermaid_rs_renderer",
+    crate_root = "mermaid-rs-renderer-0.3.1.crate/src/lib.rs",
+    edition = "2024",
+    env = {
+        "CARGO_BIN_NAME": "mermaid_rs_renderer",
+        "CARGO_CRATE_NAME": "mermaid_rs_renderer",
+        "CARGO_MANIFEST_DIR": "mermaid-rs-renderer-0.3.1.crate",
+        "CARGO_PKG_AUTHORS": "",
+        "CARGO_PKG_DESCRIPTION": "Fast Mermaid diagram renderer in pure Rust - 23 diagram types, 100-1400x faster than mermaid-cli",
+        "CARGO_PKG_HOMEPAGE": "https://github.com/1jehuang/mermaid-rs-renderer",
+        "CARGO_PKG_NAME": "mermaid-rs-renderer",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/1jehuang/mermaid-rs-renderer",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.3.1",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "3",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+    deps = [
+        ":anyhow-1",
+        ":fontdb-0.23",
+        ":json5-1",
+        ":once_cell-1",
+        ":regex-1",
+        ":serde-1",
+        ":serde_json-1",
+        ":thiserror-2",
+        ":ttf-parser-0.25",
+    ],
 )
 
 http_archive(
@@ -6710,6 +7148,65 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "regex-1.13.2.crate",
+    sha256 = "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857",
+    strip_prefix = "regex-1.13.2",
+    urls = ["https://static.crates.io/crates/regex/1.13.2/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "regex-1",
+    srcs = [":regex-1.13.2.crate"],
+    crate = "regex",
+    crate_root = "regex-1.13.2.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "regex",
+        "CARGO_CRATE_NAME": "regex",
+        "CARGO_MANIFEST_DIR": "regex-1.13.2.crate",
+        "CARGO_PKG_AUTHORS": "The Rust Project Developers:Andrew Gallant <jamslam@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "An implementation of regular expressions for Rust. This implementation uses\nfinite automata and guarantees linear time matching on all inputs.\n",
+        "CARGO_PKG_HOMEPAGE": "https://github.com/rust-lang/regex",
+        "CARGO_PKG_NAME": "regex",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/rust-lang/regex",
+        "CARGO_PKG_RUST_VERSION": "1.65",
+        "CARGO_PKG_VERSION": "1.13.2",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "13",
+        "CARGO_PKG_VERSION_PATCH": "2",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "perf",
+        "perf-backtrack",
+        "perf-cache",
+        "perf-dfa",
+        "perf-inline",
+        "perf-literal",
+        "perf-onepass",
+        "std",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment",
+    ],
+    visibility = [],
+    deps = [
+        ":aho-corasick-1",
+        ":memchr-2",
+        ":regex-automata-0.4",
+        ":regex-syntax-0.8",
+    ],
+)
+
+http_archive(
     name = "regex-automata-0.4.19.crate",
     sha256 = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158",
     strip_prefix = "regex-automata-0.4.19",
@@ -7094,6 +7591,46 @@ cargo.rust_library(
     },
     visibility = [],
     deps = [":triomphe-0.1"],
+)
+
+http_archive(
+    name = "roxmltree-0.21.3.crate",
+    sha256 = "4a9cd7b33b8883867a277a43930e18c9ba8a6e0c4950fddc95e4bab50609787a",
+    strip_prefix = "roxmltree-0.21.3",
+    urls = ["https://static.crates.io/crates/roxmltree/0.21.3/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "roxmltree-0.21",
+    srcs = [":roxmltree-0.21.3.crate"],
+    crate = "roxmltree",
+    crate_root = "roxmltree-0.21.3.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "roxmltree",
+        "CARGO_CRATE_NAME": "roxmltree",
+        "CARGO_MANIFEST_DIR": "roxmltree-0.21.3.crate",
+        "CARGO_PKG_AUTHORS": "Yevhenii Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Represent an XML as a read-only tree.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "roxmltree",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/roxmltree",
+        "CARGO_PKG_RUST_VERSION": "1.60",
+        "CARGO_PKG_VERSION": "0.21.3",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "21",
+        "CARGO_PKG_VERSION_PATCH": "3",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "positions",
+        "std",
+    ],
+    visibility = [],
+    deps = [":memchr-2"],
 )
 
 alias(
@@ -8662,6 +9199,88 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "slotmap-1.1.1.crate",
+    sha256 = "bdd58c3c93c3d278ca835519292445cb4b0d4dc59ccfdf7ceadaab3f8aeb4038",
+    strip_prefix = "slotmap-1.1.1",
+    urls = ["https://static.crates.io/crates/slotmap/1.1.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "slotmap-1",
+    srcs = [":slotmap-1.1.1.crate"],
+    crate = "slotmap",
+    crate_root = "slotmap-1.1.1.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "slotmap",
+        "CARGO_CRATE_NAME": "slotmap",
+        "CARGO_MANIFEST_DIR": "slotmap-1.1.1.crate",
+        "CARGO_PKG_AUTHORS": "Orson Peters <orsonpeters@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Slotmap data structure",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "slotmap",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/orlp/slotmap",
+        "CARGO_PKG_RUST_VERSION": "1.58.0",
+        "CARGO_PKG_VERSION": "1.1.1",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+        "OUT_DIR": "$(location :slotmap-1-build-script-run[out_dir])",
+    },
+    rustc_flags = ["@$(location :slotmap-1-build-script-run[rustc_flags])"],
+    visibility = [],
+)
+
+cargo.rust_binary(
+    name = "slotmap-1-build-script-build",
+    srcs = [":slotmap-1.1.1.crate"],
+    crate = "build_script_build",
+    crate_root = "slotmap-1.1.1.crate/build.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "build-script-build",
+        "CARGO_CRATE_NAME": "build_script_build",
+        "CARGO_MANIFEST_DIR": "slotmap-1.1.1.crate",
+        "CARGO_PKG_AUTHORS": "Orson Peters <orsonpeters@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Slotmap data structure",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "slotmap",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/orlp/slotmap",
+        "CARGO_PKG_RUST_VERSION": "1.58.0",
+        "CARGO_PKG_VERSION": "1.1.1",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+    deps = [":version_check-0.9"],
+)
+
+buildscript_run(
+    name = "slotmap-1-build-script-run",
+    package_name = "slotmap",
+    buildscript_rule = ":slotmap-1-build-script-build",
+    env = {
+        "CARGO_PKG_AUTHORS": "Orson Peters <orsonpeters@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Slotmap data structure",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/orlp/slotmap",
+        "CARGO_PKG_RUST_VERSION": "1.58.0",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    version = "1.1.1",
+)
+
+http_archive(
     name = "smallvec-1.16.6.crate",
     sha256 = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59",
     strip_prefix = "smallvec-1.16.6",
@@ -9369,6 +9988,44 @@ cargo.rust_library(
         ":displaydoc-0.2",
         ":zerovec-0.11",
     ],
+)
+
+http_archive(
+    name = "tinyvec-1.13.3.crate",
+    sha256 = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee",
+    strip_prefix = "tinyvec-1.13.3",
+    urls = ["https://static.crates.io/crates/tinyvec/1.13.3/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "tinyvec-1",
+    srcs = [":tinyvec-1.13.3.crate"],
+    crate = "tinyvec",
+    crate_root = "tinyvec-1.13.3.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "tinyvec",
+        "CARGO_CRATE_NAME": "tinyvec",
+        "CARGO_MANIFEST_DIR": "tinyvec-1.13.3.crate",
+        "CARGO_PKG_AUTHORS": "Lokathor <zefria@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "`tinyvec` provides 100% safe vec-like data structures.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "tinyvec",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/Lokathor/tinyvec",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "1.13.3",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "13",
+        "CARGO_PKG_VERSION_PATCH": "3",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "alloc",
+        "default",
+    ],
+    visibility = [],
 )
 
 alias(
@@ -10223,6 +10880,51 @@ cargo.rust_library(
     visibility = [],
 )
 
+http_archive(
+    name = "ttf-parser-0.25.1.crate",
+    sha256 = "d2df906b07856748fa3f6e0ad0cbaa047052d4a7dd609e231c4f72cee8c36f31",
+    strip_prefix = "ttf-parser-0.25.1",
+    urls = ["https://static.crates.io/crates/ttf-parser/0.25.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "ttf-parser-0.25",
+    srcs = [":ttf-parser-0.25.1.crate"],
+    crate = "ttf_parser",
+    crate_root = "ttf-parser-0.25.1.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "ttf_parser",
+        "CARGO_CRATE_NAME": "ttf_parser",
+        "CARGO_MANIFEST_DIR": "ttf-parser-0.25.1.crate",
+        "CARGO_PKG_AUTHORS": "Caleb Maclennan <caleb@alerque.com>:Laurenz Stampfl <laurenz.stampfl@gmail.com>:Yevhenii Reizner <razrfalcon@gmail.com>:خالد حسني (Khaled Hosny) <khaled@aliftype.com>",
+        "CARGO_PKG_DESCRIPTION": "A high-level, safe, zero-allocation font parser for TrueType, OpenType, and AAT.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "ttf-parser",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/harfbuzz/ttf-parser",
+        "CARGO_PKG_RUST_VERSION": "1.63.0",
+        "CARGO_PKG_VERSION": "0.25.1",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "25",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "apple-layout",
+        "core_maths",
+        "default",
+        "glyph-names",
+        "no-std-float",
+        "opentype-layout",
+        "std",
+        "variable-fonts",
+    ],
+    visibility = [],
+    deps = [":core_maths-0.1"],
+)
+
 alias(
     name = "two-face",
     actual = ":two-face-0.5",
@@ -10301,6 +11003,44 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_PRE": "",
     },
     features = ["const-generics"],
+    visibility = [],
+)
+
+http_archive(
+    name = "ucd-trie-0.1.8.crate",
+    sha256 = "8f20bdbfc9915686faa18fb5bbe8b4552778505defbf9f12289beefbc44092a6",
+    strip_prefix = "ucd-trie-0.1.8",
+    urls = ["https://static.crates.io/crates/ucd-trie/0.1.8/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "ucd-trie-0.1",
+    srcs = [":ucd-trie-0.1.8.crate"],
+    crate = "ucd_trie",
+    crate_root = "ucd-trie-0.1.8.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "ucd_trie",
+        "CARGO_CRATE_NAME": "ucd_trie",
+        "CARGO_MANIFEST_DIR": "ucd-trie-0.1.8.crate",
+        "CARGO_PKG_AUTHORS": "Andrew Gallant <jamslam@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "A trie for storing Unicode codepoint sets and maps.\n",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "ucd-trie",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/BurntSushi/ucd-generate",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.1.8",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "8",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
+    ],
     visibility = [],
 )
 

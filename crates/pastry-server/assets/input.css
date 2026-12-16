@@ -126,6 +126,14 @@
     @apply bg-transparent p-0;
   }
 
+  .markdown .diagram img {
+    @apply mx-auto;
+  }
+
+  .markdown .diagram-error {
+    @apply text-neutral-500;
+  }
+
   .markdown blockquote {
     @apply border-l-2 border-neutral-700 pl-3 text-neutral-400;
   }

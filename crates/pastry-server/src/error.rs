@@ -154,6 +154,28 @@ pub enum ViewError {
     Task(#[from] tokio::task::JoinError),
 }
 
+/// Why a Mermaid diagram in a Markdown file is shown as code instead.
+#[derive(Debug, thiserror::Error)]
+pub enum DiagramError {
+    #[error("the document has more than {limit} diagrams")]
+    TooMany { limit: usize },
+
+    #[error("it is longer than {limit} bytes")]
+    TooLarge { limit: usize },
+
+    #[error("it has {elements} nodes and edges, more than the {limit} this page can still draw")]
+    TooComplex { elements: usize, limit: usize },
+
+    #[error("its drawing is larger than the {limit} bytes this page can still show")]
+    ImageTooLarge { limit: usize },
+
+    #[error(transparent)]
+    Invalid(#[from] mermaid_rs_renderer::ParseError),
+
+    #[error("the renderer failed on it")]
+    Panicked,
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum BackupError {
     #[error(transparent)]
