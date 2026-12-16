@@ -26,7 +26,7 @@ Setting `XDG_CONFIG_HOME` keeps the local server's token out of your real config
 - `crates/pastry-core`: paste IDs and the upload form contract.
 - `crates/pastry-client`: the upload client.
 - `crates/pastry-cli`: the `pastry` command.
-- `crates/pastry-server`: the web server. `assets/input.css` is the Tailwind input. The `css` rule in its BUCK file scans the Rust sources for class names and builds the style sheet that the server embeds.
+- `crates/pastry-server`: the web server. `assets/input.css` is the Tailwind input. The `css` rule in its BUCK file scans the Rust sources for class names and builds the style sheet that the server embeds. `assets/pastry.js`, also embedded, switches between a paste's files without reloading the page. Pages work without it.
 - `third-party/rust`: Rust dependencies.
 - `nix`: the Nix package and NixOS module.
 

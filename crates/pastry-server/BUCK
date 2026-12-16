@@ -14,7 +14,7 @@ genrule(
 pastry_rust_library(
     name = "pastry-server-lib",
     crate = "pastry_server",
-    mapped_srcs = {":css": "src/assets/pastry.css"},
+    mapped_srcs = {":css": "src/assets/pastry.css", "assets/pastry.js": "src/assets/pastry.js"},
     deps = [
         "//crates/pastry-core:pastry-core",
         "//third-party/rust:aes-gcm",
