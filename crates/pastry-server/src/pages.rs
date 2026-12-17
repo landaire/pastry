@@ -1,4 +1,5 @@
 use axum::http::StatusCode;
+use jiff::Timestamp;
 use maud::DOCTYPE;
 use maud::Html;
 use maud::html;
@@ -7,6 +8,7 @@ use pastry_core::PublicId;
 use pastry_core::Visibility;
 use pastry_core::field;
 
+use crate::ago;
 use crate::devices::Device;
 use crate::devices::UserCode;
 use crate::devices::WaitingDevice;
@@ -114,10 +116,10 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
                 @for device in page.devices {
                     li class="flex flex-wrap items-baseline gap-x-4" {
                         span class="text-neutral-200" { (device.name.as_str()) }
-                        span class=(MUTED) { "added " (device.created.strftime("%Y-%m-%d")) }
+                        span class=(MUTED) { "added " (time_ago(device.created)) }
                         span class=(MUTED) {
                             @match device.last_used {
-                                Some(used) => { "last upload " (used.strftime("%Y-%m-%d %H:%M UTC")) }
+                                Some(used) => { "last upload " (time_ago(used)) }
                                 None => { "never used" }
                             }
                         }
@@ -149,7 +151,7 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
                     a class=(LINK) href=(view_path(PasteId::Public(*id), 0)) { (id) }
                     span class="text-neutral-200" { (title_or_first_name(record)) }
                     span class=(MUTED) { (file_count(record.manifest.files.len())) }
-                    span class=(MUTED) { (record.created.strftime("%Y-%m-%d %H:%M UTC")) }
+                    span class=(MUTED) { (time_ago(record.created)) }
                 }
             }
         }
@@ -177,7 +179,7 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
             @if let Some(title) = &record.manifest.title {
                 span class="text-neutral-100" { (title.as_str()) }
             }
-            span class=(MUTED) { (record.created.strftime("%Y-%m-%d %H:%M UTC")) }
+            span class=(MUTED) { (time_ago(record.created)) }
             span class=(MUTED) { (if id.is_public() { "public" } else { "private" }) }
             span class=(MUTED) { (file_count(files.len())) }
         }
@@ -335,7 +337,7 @@ pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
                 p {
                     "The device " span class="text-neutral-100" { (device.name.as_str()) }
                     " asks to upload pastes. It asked from " span class="text-neutral-100" { (device.address) }
-                    " at " (device.asked.strftime("%H:%M:%S UTC")) "."
+                    " " (time_ago(device.asked)) "."
                 }
                 div class="mt-3 flex gap-4" {
                     @for (decision, label) in [("approve", "approve"), ("deny", "deny")] {
@@ -471,5 +473,21 @@ fn file_count(count: usize) -> String {
     match count {
         1 => "1 file".to_owned(),
         _ => format!("{count} files"),
+    }
+}
+
+/// When something happened, as how long ago it was. The element's `datetime`
+/// is the exact time in UTC, and so is its tooltip until the page script
+/// puts the reader's local time there.
+fn time_ago(time: Timestamp) -> Html {
+    let utc = time.strftime("%Y-%m-%d %H:%M:%S UTC").to_string();
+
+    html! {
+        time class="cursor-help" datetime=(time) title=(utc) {
+            @match ago::ago(time, Timestamp::now()) {
+                Some(ago) => (ago),
+                None => (utc),
+            }
+        }
     }
 }

@@ -1,0 +1,15 @@
+---
+source: crates/pastry-server/src/ago.rs
+expression: "lines.join(\"\\n\")"
+---
+2026-12-17T03:35:00Z -> Some("just now")
+2026-12-17T03:35:30Z -> Some("just now")
+2026-12-17T03:34:59Z -> Some("1 second ago")
+2026-12-17T03:34:15Z -> Some("45 seconds ago")
+2026-12-17T03:30:00Z -> Some("5 minutes ago")
+2026-12-17T02:35:20Z -> Some("1 hour ago")
+2026-12-17T01:50:00Z -> Some("2 hours ago")
+2026-12-16T03:40:00Z -> Some("1 day ago")
+2026-12-15T19:01:39Z -> Some("1 day ago")
+2026-11-17T03:35:00Z -> Some("1 month ago")
+2025-06-01T00:00:00Z -> Some("2 years ago")

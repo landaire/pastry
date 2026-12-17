@@ -1,5 +1,6 @@
 //! The pastry web server: accepts uploads and shows pastes in a browser.
 
+mod ago;
 mod app;
 mod auth;
 mod backup;

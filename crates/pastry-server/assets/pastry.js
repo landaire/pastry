@@ -3,8 +3,13 @@
 // other files' pages when the pointer or focus reaches their link. A clicked
 // link's main element replaces the shown one. Without this script the file
 // tabs and the file tree are plain links.
+//
+// It also puts the reader's local time in the tooltip of each time on the
+// page, which the server writes in UTC.
 
 const FILE_LINK = "[data-files] a";
+
+const LOCAL_TIME = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "long" });
 
 // Total size and number of the files fetched ahead of time, so that a paste
 // of large or many files is not downloaded whole.
@@ -35,6 +40,7 @@ function load(key) {
       if (!main) {
         throw new Error(`no main element in ${key}`);
       }
+      localizeTimes(main);
       return { main, title: next.title };
     });
     // A failed page is fetched again the next time it is wanted.
@@ -47,6 +53,12 @@ function load(key) {
 function clearBusy(main) {
   for (const element of [main, ...main.querySelectorAll("[aria-busy]")]) {
     element.removeAttribute("aria-busy");
+  }
+}
+
+function localizeTimes(root) {
+  for (const time of root.querySelectorAll("time[datetime]")) {
+    time.title = LOCAL_TIME.format(new Date(time.dateTime));
   }
 }
 
@@ -123,6 +135,8 @@ async function prefetchSmallFiles() {
     }
   }
 }
+
+localizeTimes(document);
 
 const main = document.querySelector("main");
 if (main && document.querySelector(FILE_LINK)) {
