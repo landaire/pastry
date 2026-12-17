@@ -1,8 +1,11 @@
 use std::io;
 use std::path::PathBuf;
+use std::process::ExitStatus;
+use std::time::Duration;
 
 use axum::extract::multipart::MultipartError;
 use axum::http::StatusCode;
+use pastry_core::ParseLinkPreviewError;
 use pastry_core::ParseVisibilityError;
 
 #[derive(Debug, thiserror::Error)]
@@ -101,6 +104,9 @@ pub enum UploadError {
     #[error(transparent)]
     Visibility(#[from] ParseVisibilityError),
 
+    #[error(transparent)]
+    Preview(#[from] ParseLinkPreviewError),
+
     #[error("unknown language {token:?}")]
     UnknownLanguage { token: String },
 
@@ -131,6 +137,7 @@ impl UploadError {
             | Self::FieldEncoding { .. }
             | Self::FieldOrder { .. }
             | Self::Visibility(_)
+            | Self::Preview(_)
             | Self::UnknownLanguage { .. }
             | Self::TooManyFiles { .. }
             | Self::Empty => StatusCode::BAD_REQUEST,
@@ -149,6 +156,56 @@ pub enum ViewError {
 
     #[error("a text file is not UTF-8")]
     Encoding,
+
+    #[error("a background task failed")]
+    Task(#[from] tokio::task::JoinError),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum CardError {
+    #[error("the card is not valid SVG")]
+    Svg(#[from] resvg::usvg::Error),
+
+    #[error("could not allocate the card's canvas")]
+    Canvas,
+
+    #[error("could not encode the card as PNG")]
+    Png(#[from] png::EncodingError),
+}
+
+/// ffmpeg's messages are not kept, because they may quote the address of a
+/// private paste.
+#[derive(Debug, thiserror::Error)]
+pub enum FrameError {
+    #[error("could not start ffmpeg")]
+    Start(#[source] io::Error),
+
+    #[error("could not send the input script to ffmpeg")]
+    Script(#[source] io::Error),
+
+    #[error("could not wait for ffmpeg")]
+    Wait(#[source] io::Error),
+
+    #[error("ffmpeg took longer than {limit:?}")]
+    Timeout { limit: Duration },
+
+    #[error("ffmpeg exited with {status}")]
+    Failed { status: ExitStatus },
+
+    #[error("ffmpeg produced no frame")]
+    NoFrame,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum PreviewError {
+    #[error("could not read the file")]
+    Blob(#[from] BlobError),
+
+    #[error("could not highlight the text")]
+    Highlight(#[from] syntect::Error),
+
+    #[error("could not draw the preview image")]
+    Card(#[from] CardError),
 
     #[error("a background task failed")]
     Task(#[from] tokio::task::JoinError),

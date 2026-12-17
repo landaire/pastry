@@ -460,6 +460,74 @@ buildscript_run(
 )
 
 http_archive(
+    name = "arrayref-0.3.9.crate",
+    sha256 = "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb",
+    strip_prefix = "arrayref-0.3.9",
+    urls = ["https://static.crates.io/crates/arrayref/0.3.9/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "arrayref-0.3",
+    srcs = [":arrayref-0.3.9.crate"],
+    crate = "arrayref",
+    crate_root = "arrayref-0.3.9.crate/src/lib.rs",
+    edition = "2015",
+    env = {
+        "CARGO_BIN_NAME": "arrayref",
+        "CARGO_CRATE_NAME": "arrayref",
+        "CARGO_MANIFEST_DIR": "arrayref-0.3.9.crate",
+        "CARGO_PKG_AUTHORS": "David Roundy <roundyd@physics.oregonstate.edu>",
+        "CARGO_PKG_DESCRIPTION": "Macros to take array references of slices",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "arrayref",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/droundy/arrayref",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.3.9",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "3",
+        "CARGO_PKG_VERSION_PATCH": "9",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+)
+
+http_archive(
+    name = "arrayvec-0.7.9.crate",
+    sha256 = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d",
+    strip_prefix = "arrayvec-0.7.9",
+    urls = ["https://static.crates.io/crates/arrayvec/0.7.9/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "arrayvec-0.7",
+    srcs = [":arrayvec-0.7.9.crate"],
+    crate = "arrayvec",
+    crate_root = "arrayvec-0.7.9.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "arrayvec",
+        "CARGO_CRATE_NAME": "arrayvec",
+        "CARGO_MANIFEST_DIR": "arrayvec-0.7.9.crate",
+        "CARGO_PKG_AUTHORS": "bluss",
+        "CARGO_PKG_DESCRIPTION": "A vector with fixed capacity, backed by an array (it can be stored on the stack too). Implements fixed capacity ArrayVec and ArrayString.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "arrayvec",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/bluss/arrayvec",
+        "CARGO_PKG_RUST_VERSION": "1.51",
+        "CARGO_PKG_VERSION": "0.7.9",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "7",
+        "CARGO_PKG_VERSION_PATCH": "9",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+)
+
+http_archive(
     name = "async-trait-0.1.92.crate",
     sha256 = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667",
     strip_prefix = "async-trait-0.1.92",
@@ -692,6 +760,45 @@ cargo.rust_library(
         ":tower-service-0.3",
         ":tracing-0.1",
     ],
+)
+
+http_archive(
+    name = "base64-0.22.1.crate",
+    sha256 = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6",
+    strip_prefix = "base64-0.22.1",
+    urls = ["https://static.crates.io/crates/base64/0.22.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "base64-0.22",
+    srcs = [":base64-0.22.1.crate"],
+    crate = "base64",
+    crate_root = "base64-0.22.1.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "base64",
+        "CARGO_CRATE_NAME": "base64",
+        "CARGO_MANIFEST_DIR": "base64-0.22.1.crate",
+        "CARGO_PKG_AUTHORS": "Marshall Pierce <marshall@mpierce.org>",
+        "CARGO_PKG_DESCRIPTION": "encodes and decodes base64 as bytes or utf8",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "base64",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/marshallpierce/rust-base64",
+        "CARGO_PKG_RUST_VERSION": "1.48.0",
+        "CARGO_PKG_VERSION": "0.22.1",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "22",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "alloc",
+        "default",
+        "std",
+    ],
+    visibility = [],
 )
 
 http_archive(
@@ -947,6 +1054,44 @@ cargo.rust_library(
     ],
     visibility = [],
     deps = [":memchr-2"],
+)
+
+http_archive(
+    name = "bytemuck-1.25.2.crate",
+    sha256 = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797",
+    strip_prefix = "bytemuck-1.25.2",
+    urls = ["https://static.crates.io/crates/bytemuck/1.25.2/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "bytemuck-1",
+    srcs = [":bytemuck-1.25.2.crate"],
+    crate = "bytemuck",
+    crate_root = "bytemuck-1.25.2.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "bytemuck",
+        "CARGO_CRATE_NAME": "bytemuck",
+        "CARGO_MANIFEST_DIR": "bytemuck-1.25.2.crate",
+        "CARGO_PKG_AUTHORS": "Lokathor <zefria@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "A crate for mucking around with piles of bytes.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "bytemuck",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/Lokathor/bytemuck",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "1.25.2",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "25",
+        "CARGO_PKG_VERSION_PATCH": "2",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "aarch64_simd",
+        "extern_crate_alloc",
+    ],
+    visibility = [],
 )
 
 alias(
@@ -1949,7 +2094,10 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_PRE": "",
         "OUT_DIR": "$(location :crc32fast-1-build-script-run[out_dir])",
     },
-    features = ["std"],
+    features = [
+        "default",
+        "std",
+    ],
     rustc_flags = ["@$(location :crc32fast-1-build-script-run[rustc_flags])"],
     visibility = [],
     deps = [":cfg-if-1"],
@@ -1978,7 +2126,10 @@ cargo.rust_binary(
         "CARGO_PKG_VERSION_PATCH": "6",
         "CARGO_PKG_VERSION_PRE": "",
     },
-    features = ["std"],
+    features = [
+        "default",
+        "std",
+    ],
     visibility = [],
 )
 
@@ -1998,7 +2149,10 @@ buildscript_run(
         "CARGO_PKG_VERSION_PATCH": "6",
         "CARGO_PKG_VERSION_PRE": "",
     },
-    features = ["std"],
+    features = [
+        "default",
+        "std",
+    ],
     version = "1.5.6",
 )
 
@@ -2259,6 +2413,45 @@ cargo.rust_library(
     },
     visibility = [],
     deps = [":cmov-0.5"],
+)
+
+http_archive(
+    name = "data-url-0.3.2.crate",
+    sha256 = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376",
+    strip_prefix = "data-url-0.3.2",
+    urls = ["https://static.crates.io/crates/data-url/0.3.2/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "data-url-0.3",
+    srcs = [":data-url-0.3.2.crate"],
+    crate = "data_url",
+    crate_root = "data-url-0.3.2.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "data_url",
+        "CARGO_CRATE_NAME": "data_url",
+        "CARGO_MANIFEST_DIR": "data-url-0.3.2.crate",
+        "CARGO_PKG_AUTHORS": "Simon Sapin <simon.sapin@exyr.org>",
+        "CARGO_PKG_DESCRIPTION": "Processing of data: URL according to WHATWG’s Fetch Standard",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "data-url",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/servo/rust-url",
+        "CARGO_PKG_RUST_VERSION": "1.51",
+        "CARGO_PKG_VERSION": "0.3.2",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "3",
+        "CARGO_PKG_VERSION_PATCH": "2",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "alloc",
+        "default",
+        "std",
+    ],
+    visibility = [],
 )
 
 http_archive(
@@ -2759,6 +2952,41 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "fdeflate-0.3.7.crate",
+    sha256 = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c",
+    strip_prefix = "fdeflate-0.3.7",
+    urls = ["https://static.crates.io/crates/fdeflate/0.3.7/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "fdeflate-0.3",
+    srcs = [":fdeflate-0.3.7.crate"],
+    crate = "fdeflate",
+    crate_root = "fdeflate-0.3.7.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "fdeflate",
+        "CARGO_CRATE_NAME": "fdeflate",
+        "CARGO_MANIFEST_DIR": "fdeflate-0.3.7.crate",
+        "CARGO_PKG_AUTHORS": "The image-rs Developers",
+        "CARGO_PKG_DESCRIPTION": "Fast specialized deflate implementation",
+        "CARGO_PKG_HOMEPAGE": "https://github.com/image-rs/fdeflate",
+        "CARGO_PKG_NAME": "fdeflate",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/image-rs/fdeflate",
+        "CARGO_PKG_RUST_VERSION": "1.67.0",
+        "CARGO_PKG_VERSION": "0.3.7",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "3",
+        "CARGO_PKG_VERSION_PATCH": "7",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+    deps = [":simd-adler32-0.3"],
+)
+
+http_archive(
     name = "find-msvc-tools-0.1.18.crate",
     sha256 = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1",
     strip_prefix = "find-msvc-tools-0.1.18",
@@ -2835,6 +3063,41 @@ cargo.rust_library(
         ":crc32fast-1",
         ":miniz_oxide-0.9",
     ],
+)
+
+http_archive(
+    name = "float-cmp-0.9.0.crate",
+    sha256 = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4",
+    strip_prefix = "float-cmp-0.9.0",
+    urls = ["https://static.crates.io/crates/float-cmp/0.9.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "float-cmp-0.9",
+    srcs = [":float-cmp-0.9.0.crate"],
+    crate = "float_cmp",
+    crate_root = "float-cmp-0.9.0.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "float_cmp",
+        "CARGO_CRATE_NAME": "float_cmp",
+        "CARGO_MANIFEST_DIR": "float-cmp-0.9.0.crate",
+        "CARGO_PKG_AUTHORS": "Mike Dilger <mike@mikedilger.com>",
+        "CARGO_PKG_DESCRIPTION": "Floating point approximate comparison traits",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "float-cmp",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/mikedilger/float-cmp",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.9.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "9",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = ["std"],
+    visibility = [],
 )
 
 http_archive(
@@ -4692,6 +4955,65 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "imagesize-0.14.0.crate",
+    sha256 = "09e54e57b4c48b40f7aec75635392b12b3421fa26fe8b4332e63138ed278459c",
+    strip_prefix = "imagesize-0.14.0",
+    urls = ["https://static.crates.io/crates/imagesize/0.14.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "imagesize-0.14",
+    srcs = [":imagesize-0.14.0.crate"],
+    crate = "imagesize",
+    crate_root = "imagesize-0.14.0.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "imagesize",
+        "CARGO_CRATE_NAME": "imagesize",
+        "CARGO_MANIFEST_DIR": "imagesize-0.14.0.crate",
+        "CARGO_PKG_AUTHORS": "Maid Dog <maiddogsrl@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Quick probing of image dimensions without loading the entire file.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "imagesize",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/Roughsketch/imagesize",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.14.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "14",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "aesprite",
+        "bmp",
+        "dds",
+        "default",
+        "exr",
+        "farbfeld",
+        "gif",
+        "hdr",
+        "heif",
+        "ico",
+        "ilbm",
+        "jpeg",
+        "jxl",
+        "ktx2",
+        "mod",
+        "png",
+        "pnm",
+        "psd",
+        "qoi",
+        "tga",
+        "tiff",
+        "vtf",
+        "webp",
+    ],
+    visibility = [],
+)
+
+http_archive(
     name = "indexmap-2.15.0.crate",
     sha256 = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78",
     strip_prefix = "indexmap-2.15.0",
@@ -5143,6 +5465,49 @@ cargo.rust_library(
     deps = [
         ":serde-1",
         ":ucd-trie-0.1",
+    ],
+)
+
+http_archive(
+    name = "kurbo-0.13.1.crate",
+    sha256 = "4b60dfc32f652b926df6192e55525b16d186c69d47876c3ead4da5cc9f8450e2",
+    strip_prefix = "kurbo-0.13.1",
+    urls = ["https://static.crates.io/crates/kurbo/0.13.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "kurbo-0.13",
+    srcs = [":kurbo-0.13.1.crate"],
+    crate = "kurbo",
+    crate_root = "kurbo-0.13.1.crate/src/lib.rs",
+    edition = "2024",
+    env = {
+        "CARGO_BIN_NAME": "kurbo",
+        "CARGO_CRATE_NAME": "kurbo",
+        "CARGO_MANIFEST_DIR": "kurbo-0.13.1.crate",
+        "CARGO_PKG_AUTHORS": "",
+        "CARGO_PKG_DESCRIPTION": "A 2D curves library",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "kurbo",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/linebender/kurbo",
+        "CARGO_PKG_RUST_VERSION": "1.85",
+        "CARGO_PKG_VERSION": "0.13.1",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "13",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
+    ],
+    visibility = [],
+    deps = [
+        ":arrayvec-0.7",
+        ":polycool-0.4",
+        ":smallvec-1",
     ],
 )
 
@@ -6106,6 +6471,50 @@ buildscript_run(
 )
 
 http_archive(
+    name = "miniz_oxide-0.8.9.crate",
+    sha256 = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316",
+    strip_prefix = "miniz_oxide-0.8.9",
+    urls = ["https://static.crates.io/crates/miniz_oxide/0.8.9/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "miniz_oxide-0.8",
+    srcs = [":miniz_oxide-0.8.9.crate"],
+    crate = "miniz_oxide",
+    crate_root = "miniz_oxide-0.8.9.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "miniz_oxide",
+        "CARGO_CRATE_NAME": "miniz_oxide",
+        "CARGO_MANIFEST_DIR": "miniz_oxide-0.8.9.crate",
+        "CARGO_PKG_AUTHORS": "Frommi <daniil.liferenko@gmail.com>:oyvindln <oyvindln@users.noreply.github.com>:Rich Geldreich richgel99@gmail.com",
+        "CARGO_PKG_DESCRIPTION": "DEFLATE compression and decompression library rewritten in Rust based on miniz",
+        "CARGO_PKG_HOMEPAGE": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
+        "CARGO_PKG_NAME": "miniz_oxide",
+        "CARGO_PKG_README": "Readme.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.8.9",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "8",
+        "CARGO_PKG_VERSION_PATCH": "9",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "simd",
+        "simd-adler32",
+        "with-alloc",
+    ],
+    visibility = [],
+    deps = [
+        ":adler2-2",
+        ":simd-adler32-0.3",
+    ],
+)
+
+http_archive(
     name = "miniz_oxide-0.9.1.crate",
     sha256 = "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c",
     strip_prefix = "miniz_oxide-0.9.1",
@@ -6476,6 +6885,7 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_PRE": "",
         "OUT_DIR": "$(location :num-traits-0.2-build-script-run[out_dir])",
     },
+    features = ["std"],
     rustc_flags = ["@$(location :num-traits-0.2-build-script-run[rustc_flags])"],
     visibility = [],
 )
@@ -6503,6 +6913,7 @@ cargo.rust_binary(
         "CARGO_PKG_VERSION_PATCH": "19",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    features = ["std"],
     visibility = [],
     deps = [":autocfg-1"],
 )
@@ -6523,6 +6934,7 @@ buildscript_run(
         "CARGO_PKG_VERSION_PATCH": "19",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    features = ["std"],
     version = "0.2.19",
 )
 
@@ -6818,6 +7230,44 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "pico-args-0.5.0.crate",
+    sha256 = "5be167a7af36ee22fe3115051bc51f6e6c7054c9348e28deb4f49bd6f705a315",
+    strip_prefix = "pico-args-0.5.0",
+    urls = ["https://static.crates.io/crates/pico-args/0.5.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "pico-args-0.5",
+    srcs = [":pico-args-0.5.0.crate"],
+    crate = "pico_args",
+    crate_root = "pico-args-0.5.0.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "pico_args",
+        "CARGO_CRATE_NAME": "pico_args",
+        "CARGO_MANIFEST_DIR": "pico-args-0.5.0.crate",
+        "CARGO_PKG_AUTHORS": "Yevhenii Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "An ultra simple CLI arguments parser.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "pico-args",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/pico-args",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.5.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "5",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "eq-separator",
+    ],
+    visibility = [],
+)
+
+http_archive(
     name = "pin-project-lite-0.2.19.crate",
     sha256 = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
     strip_prefix = "pin-project-lite-0.2.19",
@@ -6883,6 +7333,89 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_PRE": "",
     },
     visibility = [],
+)
+
+alias(
+    name = "png",
+    actual = ":png-0.18",
+    visibility = ["PUBLIC"],
+)
+
+http_archive(
+    name = "png-0.18.1.crate",
+    sha256 = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61",
+    strip_prefix = "png-0.18.1",
+    urls = ["https://static.crates.io/crates/png/0.18.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "png-0.18",
+    srcs = [":png-0.18.1.crate"],
+    crate = "png",
+    crate_root = "png-0.18.1.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "png",
+        "CARGO_CRATE_NAME": "png",
+        "CARGO_MANIFEST_DIR": "png-0.18.1.crate",
+        "CARGO_PKG_AUTHORS": "The image-rs Developers",
+        "CARGO_PKG_DESCRIPTION": "PNG decoding and encoding library in pure Rust",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "png",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/image-rs/image-png",
+        "CARGO_PKG_RUST_VERSION": "1.73",
+        "CARGO_PKG_VERSION": "0.18.1",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "18",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+    deps = [
+        ":bitflags-2",
+        ":crc32fast-1",
+        ":fdeflate-0.3",
+        ":flate2-1",
+        ":miniz_oxide-0.8",
+    ],
+)
+
+http_archive(
+    name = "polycool-0.4.0.crate",
+    sha256 = "50596ddc09eb5ad5f75cacd40209568e66df71baf86e1499a0e99c4cff12a5a6",
+    strip_prefix = "polycool-0.4.0",
+    urls = ["https://static.crates.io/crates/polycool/0.4.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "polycool-0.4",
+    srcs = [":polycool-0.4.0.crate"],
+    crate = "polycool",
+    crate_root = "polycool-0.4.0.crate/src/lib.rs",
+    edition = "2024",
+    env = {
+        "CARGO_BIN_NAME": "polycool",
+        "CARGO_CRATE_NAME": "polycool",
+        "CARGO_MANIFEST_DIR": "polycool-0.4.0.crate",
+        "CARGO_PKG_AUTHORS": "",
+        "CARGO_PKG_DESCRIPTION": "Polynomial root-finding",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "polycool",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/linebender/kurbo",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.4.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "4",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = ["std"],
+    visibility = [],
+    deps = [":arrayvec-0.7"],
 )
 
 http_archive(
@@ -7642,6 +8175,97 @@ cargo.rust_library(
         ":tower-service-0.3",
         ":url-2",
     ],
+)
+
+alias(
+    name = "resvg",
+    actual = ":resvg-0.47",
+    visibility = ["PUBLIC"],
+)
+
+http_archive(
+    name = "resvg-0.47.0.crate",
+    sha256 = "9be183ad6a216aa96f33e4c8033b0988b8b3ea6fd2359d19af5bac4643fd8e81",
+    strip_prefix = "resvg-0.47.0",
+    urls = ["https://static.crates.io/crates/resvg/0.47.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "resvg-0.47",
+    srcs = [":resvg-0.47.0.crate"],
+    crate = "resvg",
+    crate_root = "resvg-0.47.0.crate/src/lib.rs",
+    edition = "2024",
+    env = {
+        "CARGO_BIN_NAME": "resvg",
+        "CARGO_CRATE_NAME": "resvg",
+        "CARGO_MANIFEST_DIR": "resvg-0.47.0.crate",
+        "CARGO_PKG_AUTHORS": "",
+        "CARGO_PKG_DESCRIPTION": "An SVG rendering library.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "resvg",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/linebender/resvg",
+        "CARGO_PKG_RUST_VERSION": "1.87.0",
+        "CARGO_PKG_VERSION": "0.47.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "47",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = ["text"],
+    visibility = [],
+    deps = [
+        ":log-0.4",
+        ":pico-args-0.5",
+        ":rgb-0.8",
+        ":svgtypes-0.16",
+        ":tiny-skia-0.12",
+        ":usvg-0.47",
+    ],
+)
+
+http_archive(
+    name = "rgb-0.8.53.crate",
+    sha256 = "47b34b781b31e5d73e9fbc8689c70551fd1ade9a19e3e28cfec8580a79290cc4",
+    strip_prefix = "rgb-0.8.53",
+    urls = ["https://static.crates.io/crates/rgb/0.8.53/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "rgb-0.8",
+    srcs = [":rgb-0.8.53.crate"],
+    crate = "rgb",
+    crate_root = "rgb-0.8.53.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "rgb",
+        "CARGO_CRATE_NAME": "rgb",
+        "CARGO_MANIFEST_DIR": "rgb-0.8.53.crate",
+        "CARGO_PKG_AUTHORS": "Kornel Lesiński <kornel@geekhood.net>:James Forster <james.forsterer@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "`struct RGB/RGBA/etc.` for sharing pixels between crates + convenience methods for color manipulation.\nAllows no-copy high-level interoperability. Also adds common convenience methods and implements standard Rust traits to make `RGB`/`RGBA` pixels and slices first-class Rust objects.",
+        "CARGO_PKG_HOMEPAGE": "https://lib.rs/crates/rgb",
+        "CARGO_PKG_NAME": "rgb",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/kornelski/rust-rgb",
+        "CARGO_PKG_RUST_VERSION": "1.64",
+        "CARGO_PKG_VERSION": "0.8.53",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "8",
+        "CARGO_PKG_VERSION_PATCH": "53",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "argb",
+        "as-bytes",
+        "bytemuck",
+        "default",
+        "grb",
+    ],
+    visibility = [],
+    deps = [":bytemuck-1"],
 )
 
 http_archive(
@@ -8470,6 +9094,56 @@ buildscript_run(
         "CARGO_PKG_VERSION_PRE": "",
     },
     version = "1.0.23",
+)
+
+http_archive(
+    name = "rustybuzz-0.20.1.crate",
+    sha256 = "fd3c7c96f8a08ee34eff8857b11b49b07d71d1c3f4e88f8a88d4c9e9f90b1702",
+    strip_prefix = "rustybuzz-0.20.1",
+    urls = ["https://static.crates.io/crates/rustybuzz/0.20.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "rustybuzz-0.20",
+    srcs = [":rustybuzz-0.20.1.crate"],
+    crate = "rustybuzz",
+    crate_root = "rustybuzz-0.20.1.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "rustybuzz",
+        "CARGO_CRATE_NAME": "rustybuzz",
+        "CARGO_MANIFEST_DIR": "rustybuzz-0.20.1.crate",
+        "CARGO_PKG_AUTHORS": "Caleb Maclennan <caleb@alerque.com>:Laurenz Stampfl <laurenz.stampfl@gmail.com>:Yevhenii Reizner <razrfalcon@gmail.com>:خالد حسني (Khaled Hosny) <khaled@aliftype.com>",
+        "CARGO_PKG_DESCRIPTION": "A complete harfbuzz shaping algorithm port to Rust.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "rustybuzz",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/harfbuzz/rustybuzz",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.20.1",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "20",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
+    ],
+    visibility = [],
+    deps = [
+        ":bitflags-2",
+        ":bytemuck-1",
+        ":core_maths-0.1",
+        ":log-0.4",
+        ":smallvec-1",
+        ":ttf-parser-0.25",
+        ":unicode-bidi-mirroring-0.4",
+        ":unicode-ccc-0.4",
+        ":unicode-properties-0.1",
+        ":unicode-script-0.5",
+    ],
 )
 
 http_archive(
@@ -9330,6 +10004,11 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_PATCH": "10",
         "CARGO_PKG_VERSION_PRE": "",
     },
+    features = [
+        "const-generics",
+        "default",
+        "std",
+    ],
     visibility = [],
 )
 
@@ -9406,6 +10085,83 @@ cargo.rust_library(
         "default",
         "inline",
         "text",
+    ],
+    visibility = [],
+)
+
+http_archive(
+    name = "simplecss-0.2.2.crate",
+    sha256 = "7a9c6883ca9c3c7c90e888de77b7a5c849c779d25d74a1269b0218b14e8b136c",
+    strip_prefix = "simplecss-0.2.2",
+    urls = ["https://static.crates.io/crates/simplecss/0.2.2/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "simplecss-0.2",
+    srcs = [":simplecss-0.2.2.crate"],
+    crate = "simplecss",
+    crate_root = "simplecss-0.2.2.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "simplecss",
+        "CARGO_CRATE_NAME": "simplecss",
+        "CARGO_MANIFEST_DIR": "simplecss-0.2.2.crate",
+        "CARGO_PKG_AUTHORS": "",
+        "CARGO_PKG_DESCRIPTION": "A simple CSS 2 parser and selector.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "simplecss",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/linebender/simplecss",
+        "CARGO_PKG_RUST_VERSION": "1.65",
+        "CARGO_PKG_VERSION": "0.2.2",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "2",
+        "CARGO_PKG_VERSION_PATCH": "2",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
+    ],
+    visibility = [],
+    deps = [":log-0.4"],
+)
+
+http_archive(
+    name = "siphasher-1.0.5.crate",
+    sha256 = "54b968a05db2b6e4775083dace666558c5ebb5fce602385006c48dfe8d68454e",
+    strip_prefix = "siphasher-1.0.5",
+    urls = ["https://static.crates.io/crates/siphasher/1.0.5/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "siphasher-1",
+    srcs = [":siphasher-1.0.5.crate"],
+    crate = "siphasher",
+    crate_root = "siphasher-1.0.5.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "siphasher",
+        "CARGO_CRATE_NAME": "siphasher",
+        "CARGO_MANIFEST_DIR": "siphasher-1.0.5.crate",
+        "CARGO_PKG_AUTHORS": "Frank Denis <github@pureftpd.org>",
+        "CARGO_PKG_DESCRIPTION": "SipHash-2-4 and SipHash-1-3 keyed hash functions in pure Rust, with 64-bit and 128-bit output and no_std support",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "siphasher",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/jedisct1/rust-siphash",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "1.0.5",
+        "CARGO_PKG_VERSION_MAJOR": "1",
+        "CARGO_PKG_VERSION_MINOR": "0",
+        "CARGO_PKG_VERSION_PATCH": "5",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
     ],
     visibility = [],
 )
@@ -9717,6 +10473,46 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "strict-num-0.1.1.crate",
+    sha256 = "6637bab7722d379c8b41ba849228d680cc12d0a45ba1fa2b48f2a30577a06731",
+    strip_prefix = "strict-num-0.1.1",
+    urls = ["https://static.crates.io/crates/strict-num/0.1.1/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "strict-num-0.1",
+    srcs = [":strict-num-0.1.1.crate"],
+    crate = "strict_num",
+    crate_root = "strict-num-0.1.1.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "strict_num",
+        "CARGO_CRATE_NAME": "strict_num",
+        "CARGO_MANIFEST_DIR": "strict-num-0.1.1.crate",
+        "CARGO_PKG_AUTHORS": "Yevhenii Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "A collection of bounded numeric types",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "strict-num",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/strict-num",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.1.1",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "approx-eq",
+        "default",
+        "float-cmp",
+    ],
+    visibility = [],
+    deps = [":float-cmp-0.9"],
+)
+
+http_archive(
     name = "strsim-0.11.1.crate",
     sha256 = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f",
     strip_prefix = "strsim-0.11.1",
@@ -9782,6 +10578,48 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_PRE": "",
     },
     visibility = [],
+)
+
+http_archive(
+    name = "svgtypes-0.16.2.crate",
+    sha256 = "9f12b12995e3638c70618c1facb1ce65302f6a6f706b675f07c58a5d7391120e",
+    strip_prefix = "svgtypes-0.16.2",
+    urls = ["https://static.crates.io/crates/svgtypes/0.16.2/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "svgtypes-0.16",
+    srcs = [":svgtypes-0.16.2.crate"],
+    crate = "svgtypes",
+    crate_root = "svgtypes-0.16.2.crate/src/lib.rs",
+    edition = "2024",
+    env = {
+        "CARGO_BIN_NAME": "svgtypes",
+        "CARGO_CRATE_NAME": "svgtypes",
+        "CARGO_MANIFEST_DIR": "svgtypes-0.16.2.crate",
+        "CARGO_PKG_AUTHORS": "",
+        "CARGO_PKG_DESCRIPTION": "SVG types parser.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "svgtypes",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/linebender/svgtypes",
+        "CARGO_PKG_RUST_VERSION": "1.85",
+        "CARGO_PKG_VERSION": "0.16.2",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "16",
+        "CARGO_PKG_VERSION_PATCH": "2",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
+    ],
+    visibility = [],
+    deps = [
+        ":kurbo-0.13",
+        ":siphasher-1",
+    ],
 )
 
 http_archive(
@@ -10202,6 +11040,98 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "tiny-skia-0.12.0.crate",
+    sha256 = "47ffee5eaaf5527f630fb0e356b90ebdec84d5d18d937c5e440350f88c5a91ea",
+    strip_prefix = "tiny-skia-0.12.0",
+    urls = ["https://static.crates.io/crates/tiny-skia/0.12.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "tiny-skia-0.12",
+    srcs = [":tiny-skia-0.12.0.crate"],
+    crate = "tiny_skia",
+    crate_root = "tiny-skia-0.12.0.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "tiny_skia",
+        "CARGO_CRATE_NAME": "tiny_skia",
+        "CARGO_MANIFEST_DIR": "tiny-skia-0.12.0.crate",
+        "CARGO_PKG_AUTHORS": "Yevhenii Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "A tiny Skia subset ported to Rust.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "tiny-skia",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/linebender/tiny-skia",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.12.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "12",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "png-format",
+        "simd",
+        "std",
+    ],
+    visibility = [],
+    deps = [
+        ":arrayref-0.3",
+        ":arrayvec-0.7",
+        ":bytemuck-1",
+        ":cfg-if-1",
+        ":log-0.4",
+        ":png-0.18",
+        ":tiny-skia-path-0.12",
+    ],
+)
+
+http_archive(
+    name = "tiny-skia-path-0.12.0.crate",
+    sha256 = "edca365c3faccca67d06593c5980fa6c57687de727a03131735bb85f01fdeeb9",
+    strip_prefix = "tiny-skia-path-0.12.0",
+    urls = ["https://static.crates.io/crates/tiny-skia-path/0.12.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "tiny-skia-path-0.12",
+    srcs = [":tiny-skia-path-0.12.0.crate"],
+    crate = "tiny_skia_path",
+    crate_root = "tiny-skia-path-0.12.0.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "tiny_skia_path",
+        "CARGO_CRATE_NAME": "tiny_skia_path",
+        "CARGO_MANIFEST_DIR": "tiny-skia-path-0.12.0.crate",
+        "CARGO_PKG_AUTHORS": "Yevhenii Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "A tiny-skia Bezier path implementation",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "tiny-skia-path",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/linebender/tiny-skia/tree/master/path",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.12.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "12",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "std",
+    ],
+    visibility = [],
+    deps = [
+        ":arrayref-0.3",
+        ":bytemuck-1",
+        ":strict-num-0.1",
+    ],
+)
+
+http_archive(
     name = "tinystr-0.8.5.crate",
     sha256 = "abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a",
     strip_prefix = "tinystr-0.8.5",
@@ -10324,6 +11254,7 @@ cargo.rust_library(
         "macros",
         "mio",
         "net",
+        "process",
         "rt",
         "rt-multi-thread",
         "signal",
@@ -11166,6 +12097,7 @@ cargo.rust_library(
         "core_maths",
         "default",
         "glyph-names",
+        "gvar-alloc",
         "no-std-float",
         "opentype-layout",
         "std",
@@ -11329,6 +12261,113 @@ cargo.rust_library(
 )
 
 http_archive(
+    name = "unicode-bidi-0.3.18.crate",
+    sha256 = "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5",
+    strip_prefix = "unicode-bidi-0.3.18",
+    urls = ["https://static.crates.io/crates/unicode-bidi/0.3.18/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "unicode-bidi-0.3",
+    srcs = [":unicode-bidi-0.3.18.crate"],
+    crate = "unicode_bidi",
+    crate_root = "unicode-bidi-0.3.18.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "unicode_bidi",
+        "CARGO_CRATE_NAME": "unicode_bidi",
+        "CARGO_MANIFEST_DIR": "unicode-bidi-0.3.18.crate",
+        "CARGO_PKG_AUTHORS": "The Servo Project Developers",
+        "CARGO_PKG_DESCRIPTION": "Implementation of the Unicode Bidirectional Algorithm",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "unicode-bidi",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/servo/unicode-bidi",
+        "CARGO_PKG_RUST_VERSION": "1.47.0",
+        "CARGO_PKG_VERSION": "0.3.18",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "3",
+        "CARGO_PKG_VERSION_PATCH": "18",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "default",
+        "hardcoded-data",
+        "std",
+    ],
+    visibility = [],
+)
+
+http_archive(
+    name = "unicode-bidi-mirroring-0.4.0.crate",
+    sha256 = "5dfa6e8c60bb66d49db113e0125ee8711b7647b5579dc7f5f19c42357ed039fe",
+    strip_prefix = "unicode-bidi-mirroring-0.4.0",
+    urls = ["https://static.crates.io/crates/unicode-bidi-mirroring/0.4.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "unicode-bidi-mirroring-0.4",
+    srcs = [":unicode-bidi-mirroring-0.4.0.crate"],
+    crate = "unicode_bidi_mirroring",
+    crate_root = "unicode-bidi-mirroring-0.4.0.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "unicode_bidi_mirroring",
+        "CARGO_CRATE_NAME": "unicode_bidi_mirroring",
+        "CARGO_MANIFEST_DIR": "unicode-bidi-mirroring-0.4.0.crate",
+        "CARGO_PKG_AUTHORS": "Yevhenii Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Unicode Bidi Mirroring property detection",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "unicode-bidi-mirroring",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/unicode-bidi-mirroring",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.4.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "4",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+)
+
+http_archive(
+    name = "unicode-ccc-0.4.0.crate",
+    sha256 = "ce61d488bcdc9bc8b5d1772c404828b17fc481c0a582b5581e95fb233aef503e",
+    strip_prefix = "unicode-ccc-0.4.0",
+    urls = ["https://static.crates.io/crates/unicode-ccc/0.4.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "unicode-ccc-0.4",
+    srcs = [":unicode-ccc-0.4.0.crate"],
+    crate = "unicode_ccc",
+    crate_root = "unicode-ccc-0.4.0.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "unicode_ccc",
+        "CARGO_CRATE_NAME": "unicode_ccc",
+        "CARGO_MANIFEST_DIR": "unicode-ccc-0.4.0.crate",
+        "CARGO_PKG_AUTHORS": "Yevhenii Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Unicode Canonical Combining Class detection",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "unicode-ccc",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/unicode-ccc",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.4.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "4",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+)
+
+http_archive(
     name = "unicode-ident-1.0.27.crate",
     sha256 = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
     strip_prefix = "unicode-ident-1.0.27",
@@ -11357,6 +12396,109 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_MAJOR": "1",
         "CARGO_PKG_VERSION_MINOR": "0",
         "CARGO_PKG_VERSION_PATCH": "27",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+)
+
+http_archive(
+    name = "unicode-properties-0.1.5.crate",
+    sha256 = "993ad287eb20e8ba755312801cfe1413e0f25d604075863acaddca10b04c1833",
+    strip_prefix = "unicode-properties-0.1.5",
+    urls = ["https://static.crates.io/crates/unicode-properties/0.1.5/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "unicode-properties-0.1",
+    srcs = [":unicode-properties-0.1.5.crate"],
+    crate = "unicode_properties",
+    crate_root = "unicode-properties-0.1.5.crate/src/lib.rs",
+    edition = "2021",
+    env = {
+        "CARGO_BIN_NAME": "unicode_properties",
+        "CARGO_CRATE_NAME": "unicode_properties",
+        "CARGO_MANIFEST_DIR": "unicode-properties-0.1.5.crate",
+        "CARGO_PKG_AUTHORS": "Charles Lew <crlf0710@gmail.com>:Manish Goregaokar <manishsmail@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Query character Unicode properties according to\nUAX #44 and UTR #51.\n",
+        "CARGO_PKG_HOMEPAGE": "https://github.com/unicode-rs/unicode-properties",
+        "CARGO_PKG_NAME": "unicode-properties",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/unicode-rs/unicode-properties",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.1.5",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "5",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = ["general-category"],
+    visibility = [],
+)
+
+http_archive(
+    name = "unicode-script-0.5.9.crate",
+    sha256 = "aa04c955db05429d464c74d495c1ee677e1866e783a4c3747f9c0cef7756cabf",
+    strip_prefix = "unicode-script-0.5.9",
+    urls = ["https://static.crates.io/crates/unicode-script/0.5.9/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "unicode-script-0.5",
+    srcs = [":unicode-script-0.5.9.crate"],
+    crate = "unicode_script",
+    crate_root = "unicode-script-0.5.9.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "unicode_script",
+        "CARGO_CRATE_NAME": "unicode_script",
+        "CARGO_MANIFEST_DIR": "unicode-script-0.5.9.crate",
+        "CARGO_PKG_AUTHORS": "Manish Goregaokar <manishsmail@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "This crate exposes the Unicode `Script` and `Script_Extension` properties from [UAX #24](http://www.unicode.org/reports/tr24/)\n",
+        "CARGO_PKG_HOMEPAGE": "https://github.com/unicode-rs/unicode-script",
+        "CARGO_PKG_NAME": "unicode-script",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/unicode-rs/unicode-script",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.5.9",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "5",
+        "CARGO_PKG_VERSION_PATCH": "9",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+)
+
+http_archive(
+    name = "unicode-vo-0.1.0.crate",
+    sha256 = "b1d386ff53b415b7fe27b50bb44679e2cc4660272694b7b6f3326d8480823a94",
+    strip_prefix = "unicode-vo-0.1.0",
+    urls = ["https://static.crates.io/crates/unicode-vo/0.1.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "unicode-vo-0.1",
+    srcs = [":unicode-vo-0.1.0.crate"],
+    crate = "unicode_vo",
+    crate_root = "unicode-vo-0.1.0.crate/src/lib.rs",
+    edition = "2015",
+    env = {
+        "CARGO_BIN_NAME": "unicode_vo",
+        "CARGO_CRATE_NAME": "unicode_vo",
+        "CARGO_MANIFEST_DIR": "unicode-vo-0.1.0.crate",
+        "CARGO_PKG_AUTHORS": "Evgeniy Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "Unicode vertical orientation detection",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "unicode-vo",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/unicode-vo",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.1.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
     visibility = [],
@@ -11571,6 +12713,71 @@ cargo.rust_library(
         ":form_urlencoded-1",
         ":idna-1",
         ":percent-encoding-2",
+    ],
+)
+
+http_archive(
+    name = "usvg-0.47.0.crate",
+    sha256 = "d46cf96c5f498d36b7a9693bc6a7075c0bb9303189d61b2249b0dc3d309c07de",
+    strip_prefix = "usvg-0.47.0",
+    urls = ["https://static.crates.io/crates/usvg/0.47.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "usvg-0.47",
+    srcs = [":usvg-0.47.0.crate"],
+    crate = "usvg",
+    crate_root = "usvg-0.47.0.crate/src/lib.rs",
+    edition = "2024",
+    env = {
+        "CARGO_BIN_NAME": "usvg",
+        "CARGO_CRATE_NAME": "usvg",
+        "CARGO_MANIFEST_DIR": "usvg-0.47.0.crate",
+        "CARGO_PKG_AUTHORS": "",
+        "CARGO_PKG_DESCRIPTION": "An SVG simplification library.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "usvg",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/linebender/resvg",
+        "CARGO_PKG_RUST_VERSION": "1.87.0",
+        "CARGO_PKG_VERSION": "0.47.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "47",
+        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    features = [
+        "fontdb",
+        "rustybuzz",
+        "text",
+        "ttf-parser",
+        "unicode-bidi",
+        "unicode-script",
+        "unicode-vo",
+    ],
+    visibility = [],
+    deps = [
+        ":base64-0.22",
+        ":data-url-0.3",
+        ":flate2-1",
+        ":fontdb-0.23",
+        ":imagesize-0.14",
+        ":kurbo-0.13",
+        ":log-0.4",
+        ":pico-args-0.5",
+        ":roxmltree-0.21",
+        ":rustybuzz-0.20",
+        ":simplecss-0.2",
+        ":siphasher-1",
+        ":strict-num-0.1",
+        ":svgtypes-0.16",
+        ":tiny-skia-path-0.12",
+        ":ttf-parser-0.25",
+        ":unicode-bidi-0.3",
+        ":unicode-script-0.5",
+        ":unicode-vo-0.1",
+        ":xmlwriter-0.1",
     ],
 )
 
@@ -12026,6 +13233,40 @@ cargo.rust_library(
         "CARGO_PKG_VERSION_MAJOR": "0",
         "CARGO_PKG_VERSION_MINOR": "6",
         "CARGO_PKG_VERSION_PATCH": "4",
+        "CARGO_PKG_VERSION_PRE": "",
+    },
+    visibility = [],
+)
+
+http_archive(
+    name = "xmlwriter-0.1.0.crate",
+    sha256 = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9",
+    strip_prefix = "xmlwriter-0.1.0",
+    urls = ["https://static.crates.io/crates/xmlwriter/0.1.0/download"],
+    visibility = [],
+)
+
+cargo.rust_library(
+    name = "xmlwriter-0.1",
+    srcs = [":xmlwriter-0.1.0.crate"],
+    crate = "xmlwriter",
+    crate_root = "xmlwriter-0.1.0.crate/src/lib.rs",
+    edition = "2018",
+    env = {
+        "CARGO_BIN_NAME": "xmlwriter",
+        "CARGO_CRATE_NAME": "xmlwriter",
+        "CARGO_MANIFEST_DIR": "xmlwriter-0.1.0.crate",
+        "CARGO_PKG_AUTHORS": "Evgeniy Reizner <razrfalcon@gmail.com>",
+        "CARGO_PKG_DESCRIPTION": "A simple, streaming XML writer.",
+        "CARGO_PKG_HOMEPAGE": "",
+        "CARGO_PKG_NAME": "xmlwriter",
+        "CARGO_PKG_README": "README.md",
+        "CARGO_PKG_REPOSITORY": "https://github.com/RazrFalcon/xmlwriter",
+        "CARGO_PKG_RUST_VERSION": "",
+        "CARGO_PKG_VERSION": "0.1.0",
+        "CARGO_PKG_VERSION_MAJOR": "0",
+        "CARGO_PKG_VERSION_MINOR": "1",
+        "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
     visibility = [],

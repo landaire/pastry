@@ -14,7 +14,11 @@ genrule(
 pastry_rust_library(
     name = "pastry-server-lib",
     crate = "pastry_server",
-    mapped_srcs = {":css": "src/assets/pastry.css", "assets/pastry.js": "src/assets/pastry.js"},
+    mapped_srcs = {
+        ":css": "src/assets/pastry.css",
+        "assets/pastry.js": "src/assets/pastry.js",
+        "assets/fonts/DejaVuSansMono.ttf": "src/assets/fonts/DejaVuSansMono.ttf",
+    },
     deps = [
         "//crates/pastry-core:pastry-core",
         "//third-party/rust:aes-gcm",
@@ -31,7 +35,9 @@ pastry_rust_library(
         "//third-party/rust:mime_guess",
         "//third-party/rust:object_store",
         "//third-party/rust:percent-encoding",
+        "//third-party/rust:png",
         "//third-party/rust:pulldown-cmark",
+        "//third-party/rust:resvg",
         "//third-party/rust:rusqlite",
         "//third-party/rust:serde",
         "//third-party/rust:serde_json",

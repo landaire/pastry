@@ -3,12 +3,14 @@ use jiff::Timestamp;
 use maud::DOCTYPE;
 use maud::Html;
 use maud::html;
+use pastry_core::LinkPreview;
 use pastry_core::PasteId;
 use pastry_core::PublicId;
 use pastry_core::Visibility;
 use pastry_core::field;
 
 use crate::ago;
+use crate::card;
 use crate::devices::Device;
 use crate::devices::UserCode;
 use crate::devices::WaitingDevice;
@@ -63,6 +65,11 @@ pub struct PastePage<'a> {
     pub index: usize,
     pub view: &'a FileView,
     pub mode: TextMode,
+
+    /// Scheme and host of the request, such as `https://paste.example.com`.
+    /// Link previews need absolute addresses. `None` when the request had
+    /// no usable `Host`.
+    pub origin: Option<&'a str>,
 }
 
 pub fn view_path(id: PasteId, index: usize) -> String {
@@ -76,6 +83,10 @@ pub fn raw_path(id: PasteId, index: usize) -> String {
     format!("/raw/{id}/{index}")
 }
 
+pub fn preview_path(id: PasteId, index: usize) -> String {
+    format!("/preview/{id}/{index}")
+}
+
 pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
     let body = html! {
         @if page.signed_in {
@@ -86,9 +97,15 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
                     input class={ (INPUT) " min-w-0 flex-1" } type="text" name=(field::LANGUAGE) list="languages" placeholder="language (detected)";
                 }
                 // The visibility precedes the text and files, as the server requires.
-                label class=(MUTED) {
-                    input class="mr-2 accent-green-500" type="checkbox" name=(field::VISIBILITY) value=(Visibility::Public.as_str());
-                    "public: numbered, listed below, and stored unencrypted"
+                div class="flex flex-wrap gap-x-6" {
+                    label class=(MUTED) {
+                        input class="mr-2 accent-green-500" type="checkbox" name=(field::VISIBILITY) value=(Visibility::Public.as_str());
+                        "public: numbered, listed below, and stored unencrypted"
+                    }
+                    label class=(MUTED) {
+                        input class="mr-2 accent-green-500" type="checkbox" name=(field::PREVIEW) value=(LinkPreview::Hidden.as_str());
+                        "hide link previews on chat and social sites"
+                    }
                 }
                 datalist id="languages" {
                     @for language in page.languages {
@@ -157,7 +174,7 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
         }
     };
 
-    layout(assets, "pastry", body)
+    layout(assets, "pastry", html! {}, body)
 }
 
 pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
@@ -165,11 +182,10 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
     let record = page.record;
     let files = &record.manifest.files;
     let file = &files[page.index];
-    // The paste's title, else the shown file's path, else the first file name.
-    // A private paste's ID is its secret, so it stays out of the title.
-    let title = match (&record.manifest.title, &file.name) {
-        (None, Some(_)) => file_path(file, page.index),
-        _ => title_or_first_name(record).to_owned(),
+    // Some sites read the page's title when they make a preview.
+    let title = match record.manifest.preview {
+        LinkPreview::Shown => paste_title(record, page.index),
+        LinkPreview::Hidden => "pastry".to_owned(),
     };
     let in_directories = files.iter().any(|file| file.directory.is_some());
 
@@ -209,7 +225,7 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
         }
     };
 
-    layout(assets, &title, body)
+    layout(assets, &title, preview_meta(page, &title), body)
 }
 
 /// The shown file's details, links, and contents.
@@ -221,13 +237,7 @@ fn file_content(page: &PastePage<'_>, file: &FileRecord) -> Html {
     html! {
         div class={ "flex flex-wrap gap-x-4 py-1 " (MUTED) } {
             span class="text-neutral-200" { (path) }
-            @if let Some(language) = &file.language {
-                span { (language.as_str()) }
-            } @else if file.media_type.is_text() {
-                span { "plain text" }
-            } @else {
-                span { (file.media_type.as_str()) }
-            }
+            span { (file_type(file)) }
             span { (file.size) }
             @if let FileView::Code { lines, .. } = page.view {
                 span { (lines) " lines" }
@@ -363,7 +373,7 @@ pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
         }
     };
 
-    layout(assets, "pastry: device login", body)
+    layout(assets, "pastry: device login", html! {}, body)
 }
 
 pub fn error(assets: &Assets, status: StatusCode, message: &str) -> Html {
@@ -373,10 +383,10 @@ pub fn error(assets: &Assets, status: StatusCode, message: &str) -> Html {
         p class="mt-4" { a class=(LINK) href="/" { "new paste" } }
     };
 
-    layout(assets, "pastry: error", body)
+    layout(assets, "pastry: error", html! {}, body)
 }
 
-fn layout(assets: &Assets, title: &str, body: Html) -> Html {
+fn layout(assets: &Assets, title: &str, head: Html, body: Html) -> Html {
     html! {
         (DOCTYPE)
         html lang="en" class="bg-neutral-900" {
@@ -384,6 +394,7 @@ fn layout(assets: &Assets, title: &str, body: Html) -> Html {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
                 title { (title) }
+                (head)
                 link rel="stylesheet" href=(assets.site_css);
                 link rel="stylesheet" href=(assets.highlight_css);
                 script type="module" src=(assets.site_js) {}
@@ -458,6 +469,95 @@ fn file_path(file: &FileRecord, index: usize) -> String {
     match &file.directory {
         Some(directory) => format!("{}/{label}", directory.as_str()),
         None => label,
+    }
+}
+
+/// The paste's title, else the shown file's path, else the first file name.
+/// A private paste's ID is its secret, so it stays out of the title.
+pub fn paste_title(record: &PasteRecord, index: usize) -> String {
+    let file = &record.manifest.files[index];
+
+    match (&record.manifest.title, &file.name) {
+        (None, Some(_)) => file_path(file, index),
+        _ => title_or_first_name(record).to_owned(),
+    }
+}
+
+/// What a link preview says about the shown file, such as
+/// `rust, 3.4 KiB, 5 files`. The path leads when the title is not the path.
+pub fn preview_description(record: &PasteRecord, index: usize) -> String {
+    let files = &record.manifest.files;
+    let file = &files[index];
+
+    let mut description = String::new();
+    if record.manifest.title.is_some() || file.name.is_none() {
+        description.push_str(&file_path(file, index));
+        description.push_str(": ");
+    }
+    description.push_str(&format!("{}, {}", file_type(file), file.size));
+    if files.len() > 1 {
+        description.push_str(&format!(", {}", file_count(files.len())));
+    }
+
+    description
+}
+
+/// Open Graph and Twitter tags, which chat and social sites read to preview
+/// a shared link. A paste whose uploader hid previews gets only the site's
+/// name.
+fn preview_meta(page: &PastePage<'_>, title: &str) -> Html {
+    let record = page.record;
+    if record.manifest.preview == LinkPreview::Hidden {
+        return html! {
+            meta property="og:site_name" content="pastry";
+            meta property="og:title" content="pastry";
+            meta property="og:description" content="The uploader hid the preview of this paste.";
+        };
+    }
+
+    let file = &record.manifest.files[page.index];
+    let absolute = |path: String| page.origin.map(|origin| format!("{origin}{path}"));
+    // Sites show raster images, so an SVG image gets a card like any other file.
+    let shows_itself = file.kind() == FileKind::Image && file.media_type.as_str() != "image/svg+xml";
+    let image = match shows_itself {
+        true => absolute(raw_path(page.id, page.index)),
+        false => absolute(preview_path(page.id, page.index)),
+    };
+    let is_card = !shows_itself && file.kind() != FileKind::Video;
+    let video = match file.kind() {
+        FileKind::Video => absolute(raw_path(page.id, page.index)),
+        _ => None,
+    };
+
+    html! {
+        meta property="og:site_name" content="pastry";
+        meta property="og:type" content=(if video.is_some() { "video.other" } else { "website" });
+        meta property="og:title" content=(title);
+        meta property="og:description" content=(preview_description(record, page.index));
+        @if let Some(url) = absolute(view_path(page.id, page.index)) {
+            meta property="og:url" content=(url);
+        }
+        @if let Some(image) = image {
+            meta property="og:image" content=(image);
+            @if is_card {
+                meta property="og:image:width" content=(card::WIDTH);
+                meta property="og:image:height" content=(card::HEIGHT);
+            }
+            meta name="twitter:card" content="summary_large_image";
+        }
+        @if let Some(video) = video {
+            meta property="og:video" content=(video);
+            meta property="og:video:type" content=(file.media_type.as_str());
+        }
+    }
+}
+
+/// The file's language, else `plain text` or its media type.
+fn file_type(file: &FileRecord) -> &str {
+    match &file.language {
+        Some(language) => language.as_str(),
+        None if file.media_type.is_text() => "plain text",
+        None => file.media_type.as_str(),
     }
 }
 

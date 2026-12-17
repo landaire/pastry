@@ -1,0 +1,9 @@
+---
+source: crates/pastry-server/src/card.rs
+expression: "format!(\"{}\\n{}\", fitted.join(\"\\n\"), cut(\"a heading that is too long\", 12))"
+---
+[    let x = ]
+[ab  c]
+[0123456789][ab]
+[bellring]
+a heading...

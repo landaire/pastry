@@ -39,6 +39,10 @@ let
     cfg.s3.prefix
     "--s3-credentials-file"
     "%d/s3-credentials"
+  ]
+  ++ lib.optionals (cfg.ffmpeg != null) [
+    "--ffmpeg"
+    (lib.getExe' cfg.ffmpeg "ffmpeg")
   ];
 in
 {
@@ -78,6 +82,13 @@ in
       type = lib.types.ints.positive;
       default = 60;
       description = "Seconds between copies of the database to object storage, made only after changes.";
+    };
+
+    ffmpeg = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = pkgs.ffmpeg-headless;
+      defaultText = lib.literalExpression "pkgs.ffmpeg-headless";
+      description = "ffmpeg, which takes still frames of videos for link previews. Without it, a video's preview shows its name and size.";
     };
 
     s3 = {

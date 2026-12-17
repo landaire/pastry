@@ -19,6 +19,7 @@ use pastry_client::Client;
 use pastry_client::NewPaste;
 use pastry_client::ServerUrl;
 use pastry_client::DeviceToken;
+use pastry_core::LinkPreview;
 use pastry_core::Visibility;
 use rootcause::Report;
 use rootcause::prelude::ResultExt;
@@ -73,6 +74,12 @@ struct PasteArgs {
     #[arg(long)]
     public: bool,
 
+    /// Keep chat and social sites from showing the paste's title, file
+    /// names, or contents when its link is shared. They, and the page's
+    /// title, show only the site's name.
+    #[arg(long)]
+    no_preview: bool,
+
     #[arg(short, long)]
     title: Option<String>,
 
@@ -121,6 +128,7 @@ fn run(args: Args) -> Result<(), Report<CliError>> {
     let paste = NewPaste {
         title: paste_args.title,
         visibility: if paste_args.public { Visibility::Public } else { Visibility::Private },
+        preview: if paste_args.no_preview { LinkPreview::Hidden } else { LinkPreview::Shown },
         language: paste_args.lang,
         files: progress::count(inputs.files, &sent),
     };

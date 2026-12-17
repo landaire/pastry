@@ -1,6 +1,7 @@
 use std::fmt;
 
 use jiff::Timestamp;
+use pastry_core::LinkPreview;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -14,6 +15,12 @@ pub struct PasteRecord {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Manifest {
     pub title: Option<Title>,
+
+    /// Pastes made before the setting existed show previews, as new ones do
+    /// unless the uploader hides them.
+    #[serde(default)]
+    pub preview: LinkPreview,
+
     pub files: Vec<FileRecord>,
 }
 

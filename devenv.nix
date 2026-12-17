@@ -16,6 +16,7 @@ in
 
   packages = [
     pkgs.age
+    pkgs.ffmpeg-headless
     pkgs.buck2
     pkgs.llvmPackages.clang
     pkgs.llvmPackages.lld
@@ -40,6 +41,7 @@ in
     exec buck2 run //crates/pastry-server:pastry-server -- \
       --listen 127.0.0.1:8080 \
       --data-dir "$state" \
-      --master-token-file "$state/master-token"
+      --master-token-file "$state/master-token" \
+      --ffmpeg ${pkgs.ffmpeg-headless}/bin/ffmpeg
   '';
 }

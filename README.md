@@ -40,6 +40,12 @@ Make a public, numbered paste:
 pastry --public notes.md
 ```
 
+A link shared in Slack, Discord, or similar apps unfurls into a preview. The preview shows the title, the file name, and a picture of the first lines of code, the image itself, or a frame of the video. The app's servers fetch the link to make it, even for a private paste. To show only the site's name, hide the preview:
+
+```
+pastry --no-preview secrets.env
+```
+
 Every paste view has `raw` and `download` links. `raw` links work with `curl`.
 
 The website at the server's address takes uploads too, once you unlock it with the master token. Type or paste text and attach files.

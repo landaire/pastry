@@ -15,3 +15,9 @@ pub enum ParseIdError {
 pub struct ParseVisibilityError {
     pub text: String,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("link preview {text:?} is neither \"shown\" nor \"hidden\"")]
+pub struct ParseLinkPreviewError {
+    pub text: String,
+}

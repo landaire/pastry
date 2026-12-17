@@ -3,6 +3,7 @@ use std::sync::Arc;
 use axum::extract::Multipart;
 use axum::extract::multipart::Field;
 use jiff::Timestamp;
+use pastry_core::LinkPreview;
 use pastry_core::MAX_FILES;
 use pastry_core::PasteId;
 use pastry_core::Visibility;
@@ -65,6 +66,7 @@ async fn receive_files(
     let mut visibility = Visibility::Private;
     let mut draft: Option<Draft> = None;
     let mut title = None;
+    let mut preview = LinkPreview::default();
     let mut language = None;
     let mut text_path = TextPath::default();
     let mut files: Vec<ReceivedFile> = Vec::new();
@@ -118,6 +120,7 @@ async fn receive_files(
                 visibility = small_text(part, field::VISIBILITY).await?.trim().parse()?;
             }
             field::TITLE => title = Title::parse(&small_text(part, field::TITLE).await?),
+            field::PREVIEW => preview = small_text(part, field::PREVIEW).await?.trim().parse()?,
             field::NAME => {
                 let path = small_text(part, field::NAME).await?;
                 text_path = TextPath { name: FileName::parse(&path), directory: Directory::parse(&path) };
@@ -142,7 +145,7 @@ async fn receive_files(
 
     let manifest = tokio::task::spawn_blocking(move || {
         let files = files.into_iter().map(|file| describe(&highlighter, file, &text_path, language.as_ref())).collect();
-        Manifest { title, files }
+        Manifest { title, preview, files }
     })
     .await?;
 

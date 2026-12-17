@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use syntect::easy::HighlightLines;
+use syntect::highlighting::Color;
 use syntect::highlighting::Theme;
 use syntect::html::ClassStyle;
 use syntect::html::ClassedHTMLGenerator;
@@ -9,6 +11,7 @@ use syntect::parsing::SyntaxSet;
 use syntect::util::LinesWithEndings;
 use two_face::theme::EmbeddedThemeName;
 
+use crate::card::Run;
 use crate::guess;
 use crate::paste::FileName;
 use crate::paste::Language;
@@ -19,16 +22,17 @@ const CLASS_STYLE: ClassStyle = ClassStyle::SpacedPrefixed { prefix: "hl-" };
 /// themes that `bat` ships.
 pub struct Highlighter {
     syntaxes: SyntaxSet,
+    theme: Theme,
     css: String,
 }
 
 impl Highlighter {
     pub fn new() -> Result<Self, syntect::Error> {
         let themes = two_face::theme::extra();
-        let theme: &Theme = themes.get(EmbeddedThemeName::MonokaiExtended);
-        let css = css_for_theme_with_class_style(theme, CLASS_STYLE)?;
+        let theme = themes.get(EmbeddedThemeName::MonokaiExtended).clone();
+        let css = css_for_theme_with_class_style(&theme, CLASS_STYLE)?;
 
-        Ok(Self { syntaxes: two_face::syntax::extra_newlines(), css })
+        Ok(Self { syntaxes: two_face::syntax::extra_newlines(), theme, css })
     }
 
     /// Style sheet for the classes in [`Highlighter::highlight`]'s output.
@@ -87,6 +91,32 @@ impl Highlighter {
         }
 
         Ok(generator.finalize())
+    }
+
+    /// The first `count` lines of `text` as runs of text in the theme's
+    /// colors, for a link preview image.
+    pub fn colored_lines(&self, language: Option<&Language>, text: &str, count: usize) -> Result<Vec<Vec<Run>>, syntect::Error> {
+        // Every theme `bat` ships sets a foreground. White on the dark card
+        // would do if one did not.
+        let foreground = self.theme.settings.foreground.unwrap_or(Color::WHITE);
+        let syntax = language.and_then(|language| self.syntaxes.find_syntax_by_name(language.as_str()));
+        let Some(syntax) = syntax else {
+            let lines = text.lines().take(count).map(|line| vec![Run { color: foreground, text: line.to_owned() }]).collect();
+            return Ok(lines);
+        };
+
+        let mut highlighter = HighlightLines::new(syntax, &self.theme);
+        let mut lines = Vec::with_capacity(count);
+        for line in LinesWithEndings::from(text).take(count) {
+            let runs = highlighter
+                .highlight_line(line, &self.syntaxes)?
+                .into_iter()
+                .map(|(style, piece)| Run { color: style.foreground, text: piece.trim_end_matches(['\r', '\n']).to_owned() })
+                .collect();
+            lines.push(runs);
+        }
+
+        Ok(lines)
     }
 
     fn by_file_name(&self, name: &FileName) -> Option<&SyntaxReference> {

@@ -4,6 +4,7 @@ use std::str::FromStr;
 use serde::Deserialize;
 use serde::Serialize;
 
+use crate::error::ParseLinkPreviewError;
 use crate::error::ParseVisibilityError;
 use crate::id::PasteId;
 
@@ -34,6 +35,10 @@ pub mod field {
     /// `public` or `private`. Pastes are private when it is absent. It must
     /// precede the file fields, because it decides whether they are encrypted.
     pub const VISIBILITY: &str = "visibility";
+
+    /// `shown` or `hidden`. Link previews on chat and social sites show part
+    /// of the paste unless it is `hidden`.
+    pub const PREVIEW: &str = "preview";
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,6 +73,40 @@ impl FromStr for Visibility {
             "public" => Ok(Self::Public),
             "private" => Ok(Self::Private),
             _ => Err(ParseVisibilityError { text: text.to_owned() }),
+        }
+    }
+}
+
+/// Whether a link to the paste unfurls on chat and social sites into a
+/// preview of its contents.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LinkPreview {
+    /// The default, since sharing a link is usually meant to show it.
+    #[default]
+    Shown,
+
+    /// Sites get the site's name and nothing about the paste.
+    Hidden,
+}
+
+impl LinkPreview {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Shown => "shown",
+            Self::Hidden => "hidden",
+        }
+    }
+}
+
+impl FromStr for LinkPreview {
+    type Err = ParseLinkPreviewError;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        match text {
+            "shown" => Ok(Self::Shown),
+            "hidden" => Ok(Self::Hidden),
+            _ => Err(ParseLinkPreviewError { text: text.to_owned() }),
         }
     }
 }

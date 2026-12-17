@@ -64,6 +64,11 @@ struct Args {
     /// and to approve and revoke devices.
     #[arg(long, env = "PASTRY_MASTER_TOKEN_FILE")]
     master_token_file: PathBuf,
+
+    /// ffmpeg program, which takes still frames of videos for link
+    /// previews. Without it, a video's preview shows its name and size.
+    #[arg(long, env = "PASTRY_FFMPEG")]
+    ffmpeg: Option<PathBuf>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -121,6 +126,8 @@ async fn run(args: Args) -> Result<(), Report<ServeError>> {
         max_upload_bytes: args.max_upload_bytes,
         backup_interval: Duration::from_secs(args.backup_interval_seconds),
         master_token,
+        listen: args.listen,
+        ffmpeg: args.ffmpeg,
     };
     let router = pastry_server::app(config).await.context(ServeError::Start)?;
 

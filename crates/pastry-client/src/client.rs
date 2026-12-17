@@ -11,6 +11,7 @@ use pastry_core::DevicePollRequest;
 use pastry_core::DevicePollResponse;
 use pastry_core::DeviceStartRequest;
 use pastry_core::DeviceStartResponse;
+use pastry_core::LinkPreview;
 use pastry_core::PasteId;
 use pastry_core::UPLOAD_PATH;
 use pastry_core::Visibility;
@@ -90,6 +91,7 @@ pub struct UploadFile {
 pub struct NewPaste {
     pub title: Option<String>,
     pub visibility: Visibility,
+    pub preview: LinkPreview,
 
     /// Highlighting language for every text file, such as `rust` or `py`.
     pub language: Option<String>,
@@ -131,6 +133,7 @@ impl Client {
 
         let mut body = MultipartBuilder::new(format!("pastry-{boundary}"));
         body.text(field::VISIBILITY, paste.visibility.as_str());
+        body.text(field::PREVIEW, paste.preview.as_str());
         if let Some(title) = &paste.title {
             body.text(field::TITLE, title);
         }

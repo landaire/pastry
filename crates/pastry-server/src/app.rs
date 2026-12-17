@@ -2,6 +2,7 @@ use std::error::Error;
 use std::net::IpAddr;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::pin::pin;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -29,6 +30,7 @@ use axum::response::Redirect;
 use axum::response::Response;
 use axum::routing::get;
 use axum::routing::post;
+use futures_util::StreamExt;
 use jiff::Timestamp;
 use pastry_core::CreatedPaste;
 use pastry_core::DEVICE_POLL_PATH;
@@ -37,6 +39,7 @@ use pastry_core::DevicePollRequest;
 use pastry_core::DevicePollResponse;
 use pastry_core::DeviceStartRequest;
 use pastry_core::DeviceStartResponse;
+use pastry_core::LinkPreview;
 use pastry_core::PasteId;
 use pastry_core::UPLOAD_PATH;
 use percent_encoding::NON_ALPHANUMERIC;
@@ -53,6 +56,9 @@ use crate::auth::MasterToken;
 use crate::backup;
 use crate::blobs::BlobStore;
 use crate::blobs::StorageConfig;
+use crate::card;
+use crate::card::Card;
+use crate::card::CardRenderer;
 use crate::db::Database;
 use crate::devices;
 use crate::devices::DeviceCode;
@@ -64,9 +70,11 @@ use crate::devices::DeviceTokenHash;
 use crate::devices::PollOutcome;
 use crate::devices::UserCode;
 use crate::error::DeviceLoginError;
+use crate::error::PreviewError;
 use crate::error::StartError;
 use crate::error::StoreError;
 use crate::error::UploadError;
+use crate::frame::FrameGrabber;
 use crate::highlight::Highlighter;
 use crate::pages;
 use crate::pages::Assets;
@@ -112,11 +120,20 @@ pub struct ServerConfig {
 
     /// Token that unlocks a browser, which then approves devices.
     pub master_token: MasterToken,
+
+    /// Address the server listens on. ffmpeg reads videos from it.
+    pub listen: SocketAddr,
+
+    /// ffmpeg, which takes still frames of videos for link previews.
+    /// Without it, a video's preview shows its name and size.
+    pub ffmpeg: Option<PathBuf>,
 }
 
 struct AppState {
     store: Arc<Store>,
     highlighter: Arc<Highlighter>,
+    cards: Arc<CardRenderer>,
+    frames: Option<FrameGrabber>,
     auth: Auth,
     logins: DeviceLogins,
     assets: Assets,
@@ -189,7 +206,15 @@ pub async fn app(config: ServerConfig) -> Result<Router, StartError> {
         highlight_css: format!("/static/highlight.css?v={}", version(highlighter.css())),
         site_js: format!("/static/pastry.js?v={}", version(SITE_JS)),
     };
-    let state = Arc::new(AppState { store, highlighter, auth: Auth::new(config.master_token), logins: DeviceLogins::new(), assets });
+    let state = Arc::new(AppState {
+        store,
+        highlighter,
+        cards: Arc::new(CardRenderer::new()),
+        frames: config.ffmpeg.map(|ffmpeg| FrameGrabber::new(ffmpeg, config.listen)),
+        auth: Auth::new(config.master_token),
+        logins: DeviceLogins::new(),
+        assets,
+    });
 
     // Credentials are checked before the body of an upload is read.
     let uploads = Router::new()
@@ -216,6 +241,7 @@ pub async fn app(config: ServerConfig) -> Result<Router, StartError> {
         .route("/static/pastry.js", get(site_js))
         .route("/raw/{id}", get(raw_first_file))
         .route("/raw/{id}/{index}", get(raw_file))
+        .route("/preview/{id}/{index}", get(preview))
         .route("/{id}", get(view_first_file))
         .route("/{id}/{index}", get(view_file))
         .merge(uploads)
@@ -493,15 +519,27 @@ async fn site_js() -> Response {
     versioned_asset("text/javascript; charset=utf-8", SITE_JS)
 }
 
-async fn view_first_file(state: State<Arc<AppState>>, Path(id): Path<String>, query: Query<ViewQuery>) -> Response {
-    show(state, &id, "0", query).await
+async fn view_first_file(
+    state: State<Arc<AppState>>,
+    Path(id): Path<String>,
+    query: Query<ViewQuery>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Response {
+    show(state, &id, "0", query, origin(peer, &headers).as_deref()).await
 }
 
-async fn view_file(state: State<Arc<AppState>>, Path((id, index)): Path<(String, String)>, query: Query<ViewQuery>) -> Response {
-    show(state, &id, &index, query).await
+async fn view_file(
+    state: State<Arc<AppState>>,
+    Path((id, index)): Path<(String, String)>,
+    query: Query<ViewQuery>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Response {
+    show(state, &id, &index, query, origin(peer, &headers).as_deref()).await
 }
 
-async fn show(State(state): State<Arc<AppState>>, id: &str, index: &str, Query(query): Query<ViewQuery>) -> Response {
+async fn show(State(state): State<Arc<AppState>>, id: &str, index: &str, Query(query): Query<ViewQuery>, origin: Option<&str>) -> Response {
     let (paste, index) = match locate(&state, id, index).await {
         Ok(Some(found)) => found,
         Ok(None) => return not_found_page(&state),
@@ -518,13 +556,97 @@ async fn show(State(state): State<Arc<AppState>>, id: &str, index: &str, Query(q
         Err(error) => return failure(&state, &error),
     };
 
-    let page = PastePage { id, record: &paste.record, index, view: &view, mode };
+    let page = PastePage { id, record: &paste.record, index, view: &view, mode, origin };
     let mut response = page_response(StatusCode::OK, pages::paste(&state.assets, &page).into_string());
     if !id.is_public() {
         mark_private(response.headers_mut());
     }
 
     response
+}
+
+/// The image a link preview shows: a frame of a video, or a card with the
+/// start of a text file or the facts of another file.
+async fn preview(State(state): State<Arc<AppState>>, Path((id, index)): Path<(String, String)>) -> Response {
+    let (paste, index) = match locate(&state, &id, &index).await {
+        Ok(Some(found)) => found,
+        Ok(None) => return not_found_page(&state),
+        Err(error) => return failure(&state, &error),
+    };
+
+    let mut response = preview_image(&state, &paste, index).await;
+    if paste.id.is_public() {
+        if response.status() == StatusCode::OK {
+            response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=86400"));
+        }
+    } else {
+        mark_private(response.headers_mut());
+    }
+
+    response
+}
+
+async fn preview_image(state: &AppState, paste: &OpenedPaste, index: usize) -> Response {
+    if paste.record.manifest.preview == LinkPreview::Hidden {
+        return not_found_page(state);
+    }
+
+    let frame = match (&state.frames, paste.record.manifest.files[index].kind()) {
+        (Some(frames), FileKind::Video) => match frames.grab(&pages::raw_path(paste.id, index)).await {
+            Ok(frame) => Some(frame),
+            Err(error) => {
+                // The card stands in for the frame.
+                tracing::warn!("could not take a frame of a video for its link preview: {error}");
+                None
+            }
+        },
+        _ => None,
+    };
+    let (media_type, image) = match frame {
+        Some(frame) => ("image/jpeg", frame),
+        None => match card_image(state, paste, index).await {
+            Ok(card) => ("image/png", card),
+            Err(error) => return failure(state, &error),
+        },
+    };
+
+    ([(header::CONTENT_TYPE, media_type)], image).into_response()
+}
+
+async fn card_image(state: &AppState, paste: &OpenedPaste, index: usize) -> Result<Vec<u8>, PreviewError> {
+    // Holds more lines than a card shows, unless they are very long.
+    const TEXT_BYTES: u64 = 16 * 1024;
+
+    let file = &paste.record.manifest.files[index];
+    let text = match file.kind() {
+        FileKind::Text | FileKind::Markdown => {
+            let range = 0..file.size.bytes().min(TEXT_BYTES);
+            let mut bytes = Vec::with_capacity(range.end as usize);
+            let mut chunks = pin!(state.store.blobs().read_range(&file.object, paste.layout(file), paste.sealing(index), range));
+            while let Some(chunk) = chunks.next().await {
+                bytes.extend_from_slice(&chunk?);
+            }
+            // The cut can split the last character, which then shows as a
+            // replacement character past the lines that fit.
+            Some(String::from_utf8_lossy(&bytes).into_owned())
+        }
+        _ => None,
+    };
+
+    let heading = pages::paste_title(&paste.record, index);
+    let footer = pages::preview_description(&paste.record, index);
+    let language = file.language.clone();
+    let highlighter = Arc::clone(&state.highlighter);
+    let cards = Arc::clone(&state.cards);
+    tokio::task::spawn_blocking(move || {
+        let lines = match text {
+            Some(text) => highlighter.colored_lines(language.as_ref(), &text, card::MAX_LINES)?,
+            None => Vec::new(),
+        };
+
+        Ok(cards.render(&Card { heading, lines, footer })?)
+    })
+    .await?
 }
 
 async fn raw_first_file(state: State<Arc<AppState>>, Path(id): Path<String>, query: Query<RawQuery>, headers: HeaderMap) -> Response {
@@ -624,6 +746,27 @@ async fn locate(state: &AppState, id: &str, index: &str) -> Result<Option<(Opene
     }
 
     Ok(Some((paste, index)))
+}
+
+/// The scheme and host the client used, such as `https://paste.example.com`.
+/// Behind the local reverse proxy the scheme is Caddy's `X-Forwarded-Proto`.
+fn origin(peer: SocketAddr, headers: &HeaderMap) -> Option<String> {
+    let host = headers.get(header::HOST)?.to_str().ok()?;
+    let valid = !host.is_empty() && host.bytes().all(|byte| byte.is_ascii_alphanumeric() || b".-:[]".contains(&byte));
+    if !valid {
+        return None;
+    }
+
+    let forwarded = match peer.ip().is_loopback() {
+        true => headers.get("x-forwarded-proto").and_then(|value| value.to_str().ok()),
+        false => None,
+    };
+    let scheme = match forwarded {
+        Some("https") => "https",
+        _ => "http",
+    };
+
+    Some(format!("{scheme}://{host}"))
 }
 
 /// The address of the client. Behind the local reverse proxy it is the last
