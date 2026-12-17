@@ -40,6 +40,11 @@ let
       tailwindcss = ${tailwindcss_4}/bin/tailwindcss
       rust_opt_level = 3
       crate_sources = crate-sources
+
+    # The Darwin sandbox denies FSEvents. A one-shot build needs no live
+    # watching, so the crawler serves on every platform.
+    [buck2]
+      file_watcher = fs_hash_crawler
   '';
 in
 stdenv.mkDerivation {
@@ -57,6 +62,9 @@ stdenv.mkDerivation {
       ../toolchains
     ];
   };
+
+  # The Buck2 client reaches its daemon over a loopback TCP socket.
+  __darwinAllowLocalNetworking = true;
 
   nativeBuildInputs = [
     buck2
@@ -101,6 +109,6 @@ stdenv.mkDerivation {
   meta = {
     description = "Paste files from the command line and view them in a browser";
     mainProgram = "pastry";
-    platforms = lib.platforms.linux;
+    platforms = lib.platforms.linux ++ [ "aarch64-darwin" ];
   };
 }
