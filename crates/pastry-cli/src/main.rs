@@ -5,7 +5,11 @@ mod config;
 mod error;
 mod inputs;
 mod login;
+mod progress;
 
+use std::env;
+use std::io;
+use std::io::IsTerminal;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -21,6 +25,8 @@ use rootcause::prelude::ResultExt;
 
 use crate::config::ConfigFile;
 use crate::error::CliError;
+use crate::progress::ProgressBar;
+use crate::progress::Sent;
 
 /// Upload files, directories, or standard input to a pastry server and print
 /// the paste URL.
@@ -109,16 +115,24 @@ fn run(args: Args) -> Result<(), Report<CliError>> {
 
     let paste_args = args.paste;
     let token = paste_args.token.or(config.token).map(DeviceToken::new);
-    let files = inputs::open(&paste_args.files, paste_args.name)?;
+    let inputs = inputs::open(&paste_args.files, paste_args.name)?;
+    let sent = Sent::default();
 
     let paste = NewPaste {
         title: paste_args.title,
         visibility: if paste_args.public { Visibility::Public } else { Visibility::Private },
         language: paste_args.lang,
-        files,
+        files: progress::count(inputs.files, &sent),
     };
     let client = Client::new(server, token);
-    let id = client.create(paste).context(CliError::Upload)?;
+
+    // A terminal named `dumb` does not understand the escape that clears the line.
+    let drawable = io::stderr().is_terminal() && env::var_os("TERM").is_none_or(|term| term != "dumb");
+    let progress = drawable.then(|| ProgressBar::start(sent, inputs.size));
+    let created = client.create(paste);
+    // The progress line is cleared before the URL or an error is printed.
+    drop(progress);
+    let id = created.context(CliError::Upload)?;
 
     println!("{}", client.server().paste_url(id));
 

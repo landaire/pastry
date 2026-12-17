@@ -1,0 +1,12 @@
+---
+source: crates/pastry-cli/src/progress.rs
+expression: "lines.join(\"\\n\")"
+---
+[--------------------]   0%  0 B of 317.0 MiB  0 B/s
+[#########-----------]  47%  152.0 MiB of 317.0 MiB  12.7 MiB/s
+[####################] 100%  317.0 MiB read, finishing
+[####################] 100%  0 B read, finishing
+900 B read  450 B/s
+5.0 GiB read  17.1 MiB/s
+400.0 MiB read  13.3 MiB/s
+[###################-]  99%  16777216.0 TiB of 16777216.0 TiB  16777216.0 TiB/s
