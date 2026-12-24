@@ -168,12 +168,19 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
 
     let body = html! {
         div class="mb-3 flex flex-wrap gap-x-4" {
-            span class="text-green-400" { (id) }
+            @match id {
+                PasteId::Public(id) => { span class="text-green-400" { (id) } }
+                // The ID is the paste's secret, so it is not shown where a
+                // screenshot would give it away.
+                PasteId::Private(_) => { span class="text-green-400" { "private" } }
+            }
             @if let Some(title) = &record.manifest.title {
                 span class="min-w-0 wrap-anywhere text-neutral-100" { (title.as_str()) }
             }
             span class=(MUTED) { (time_ago(record.created)) }
-            span class=(MUTED) { (if id.is_public() { "public" } else { "private" }) }
+            @if id.is_public() {
+                span class=(MUTED) { "public" }
+            }
             @if files.len() > 1 {
                 span class=(MUTED) { (file_count(files.len())) }
             }
