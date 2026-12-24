@@ -74,7 +74,7 @@ The master token is in `secrets/pastry-master-token.age` in the `apps` server re
 age -d -i ~/.ssh/id_ed25519 ~/dev/apps/secrets/pastry-master-token.age
 ```
 
-The master token only unlocks browsers. An unlocked browser shows the upload form and the list of your devices, where you can revoke any of them. A browser stays unlocked for 30 days, or until you click "lock this browser".
+The master token only unlocks browsers. An unlocked browser shows the upload form and a "devices" page, where you can add a device or revoke one. A browser stays unlocked for 30 days, or until you click "lock".
 
 ## How private pastes are protected
 

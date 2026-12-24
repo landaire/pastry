@@ -81,6 +81,7 @@ use crate::pages::Assets;
 use crate::pages::DevicePage;
 use crate::pages::HomePage;
 use crate::pages::PastePage;
+use crate::pages::Viewer;
 use crate::paste::FileKind;
 use crate::paste::FileRecord;
 use crate::paste::MediaType;
@@ -269,18 +270,7 @@ async fn home(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Respons
     };
 
     let languages = state.highlighter.language_names();
-    let signed_in = state.auth.has_session(&headers, Timestamp::now());
-    let devices = if signed_in {
-        let database = Arc::clone(state.store.database());
-        match tokio::task::spawn_blocking(move || database.devices()).await {
-            Ok(Ok(devices)) => devices,
-            Ok(Err(error)) => return failure(&state, &error),
-            Err(error) => return failure(&state, &error),
-        }
-    } else {
-        Vec::new()
-    };
-    let page = HomePage { recent: &recent, languages: &languages, signed_in, devices: &devices };
+    let page = HomePage { viewer: viewer(&state, &headers), recent: &recent, languages: &languages };
 
     Html(pages::home(&state.assets, &page).into_string()).into_response()
 }
@@ -418,12 +408,22 @@ async fn create_device(state: &AppState, name: DeviceName, now: Timestamp) -> Re
     Ok(token)
 }
 
-/// Asks for the code that the device printed. The code is entered here and
-/// sent by POST, so no link can carry it to the confirmation.
+/// Asks for the code that the device printed, and lists the devices. The code
+/// is entered here and sent by POST, so no link can carry it to the
+/// confirmation.
 async fn device_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
-    let page = if state.auth.has_session(&headers, Timestamp::now()) { DevicePage::EnterCode } else { DevicePage::SignIn };
+    if viewer(&state, &headers) == Viewer::Visitor {
+        return page_response(StatusCode::OK, pages::device(&state.assets, &DevicePage::SignIn).into_string());
+    }
 
-    page_response(StatusCode::OK, pages::device(&state.assets, &page).into_string())
+    let database = Arc::clone(state.store.database());
+    let devices = match tokio::task::spawn_blocking(move || database.devices()).await {
+        Ok(Ok(devices)) => devices,
+        Ok(Err(error)) => return failure(&state, &error),
+        Err(error) => return failure(&state, &error),
+    };
+
+    page_response(StatusCode::OK, pages::device(&state.assets, &DevicePage::EnterCode { devices: &devices }).into_string())
 }
 
 async fn device_code_entered(State(state): State<Arc<AppState>>, Form(form): Form<CodeForm>) -> Response {
@@ -459,7 +459,7 @@ async fn decide_device(State(state): State<Arc<AppState>>, Form(form): Form<Deci
 async fn revoke_device(State(state): State<Arc<AppState>>, Form(form): Form<RevokeForm>) -> Response {
     let database = Arc::clone(state.store.database());
     match tokio::task::spawn_blocking(move || database.delete_device(DeviceId::new(form.id))).await {
-        Ok(Ok(_)) => Redirect::to("/").into_response(),
+        Ok(Ok(_)) => Redirect::to("/device").into_response(),
         Ok(Err(error)) => failure(&state, &error),
         Err(error) => failure(&state, &error),
     }
@@ -526,7 +526,7 @@ async fn view_first_file(
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     headers: HeaderMap,
 ) -> Response {
-    show(state, &id, "0", query, origin(peer, &headers).as_deref()).await
+    show(state, &id, "0", query, peer, &headers).await
 }
 
 async fn view_file(
@@ -536,10 +536,17 @@ async fn view_file(
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     headers: HeaderMap,
 ) -> Response {
-    show(state, &id, &index, query, origin(peer, &headers).as_deref()).await
+    show(state, &id, &index, query, peer, &headers).await
 }
 
-async fn show(State(state): State<Arc<AppState>>, id: &str, index: &str, Query(query): Query<ViewQuery>, origin: Option<&str>) -> Response {
+async fn show(
+    State(state): State<Arc<AppState>>,
+    id: &str,
+    index: &str,
+    Query(query): Query<ViewQuery>,
+    peer: SocketAddr,
+    headers: &HeaderMap,
+) -> Response {
     let (paste, index) = match locate(&state, id, index).await {
         Ok(Some(found)) => found,
         Ok(None) => return not_found_page(&state),
@@ -556,7 +563,16 @@ async fn show(State(state): State<Arc<AppState>>, id: &str, index: &str, Query(q
         Err(error) => return failure(&state, &error),
     };
 
-    let page = PastePage { id, record: &paste.record, index, view: &view, mode, origin };
+    let origin = origin(peer, headers);
+    let page = PastePage {
+        viewer: viewer(&state, headers),
+        id,
+        record: &paste.record,
+        index,
+        view: &view,
+        mode,
+        origin: origin.as_deref(),
+    };
     let mut response = page_response(StatusCode::OK, pages::paste(&state.assets, &page).into_string());
     if !id.is_public() {
         mark_private(response.headers_mut());
@@ -746,6 +762,13 @@ async fn locate(state: &AppState, id: &str, index: &str) -> Result<Option<(Opene
     }
 
     Ok(Some((paste, index)))
+}
+
+fn viewer(state: &AppState, headers: &HeaderMap) -> Viewer {
+    match state.auth.has_session(headers, Timestamp::now()) {
+        true => Viewer::Owner,
+        false => Viewer::Visitor,
+    }
 }
 
 /// The scheme and host the client used, such as `https://paste.example.com`.

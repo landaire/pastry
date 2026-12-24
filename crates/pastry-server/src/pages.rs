@@ -23,11 +23,13 @@ use crate::tree::TreeEntry;
 use crate::view::FileView;
 use crate::view::TextMode;
 
-const INPUT: &str = "border border-neutral-700 bg-neutral-950 px-2 py-1 text-neutral-200 placeholder:text-neutral-600 focus:border-green-500 focus:outline-none";
-const LINK: &str = "text-neutral-400 underline decoration-neutral-700 underline-offset-2 hover:text-green-400";
-const MUTED: &str = "text-neutral-500";
+const INPUT: &str = "border border-neutral-700 bg-neutral-950 px-2 py-1 text-neutral-200 placeholder:text-neutral-500 focus:border-green-500 focus:outline-none";
+const LINK: &str = "text-neutral-300 underline decoration-neutral-600 underline-offset-2 hover:text-green-400 pointer-coarse:py-2";
+const MUTED: &str = "text-neutral-400";
 const PANEL: &str = "border border-neutral-700";
-const BUTTON_LINK: &str = "text-neutral-500 underline decoration-neutral-700 underline-offset-2 hover:text-green-400";
+const HEADING: &str = "mt-6 mb-2 text-neutral-200";
+const CODE: &str = "bg-neutral-800 px-1 text-neutral-200";
+const BUTTON: &str = "border border-green-600 px-3 py-1 text-green-400 hover:bg-green-600 hover:text-black";
 
 /// Style sheet and script addresses, which carry a content version for
 /// caching.
@@ -37,29 +39,34 @@ pub struct Assets {
     pub site_js: String,
 }
 
-pub struct HomePage<'a> {
-    pub recent: &'a [(PublicId, PasteRecord)],
-    pub languages: &'a [&'a str],
+/// Who a page is shown to.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Viewer {
+    /// The browser holds a session, so it can upload and manage devices.
+    Owner,
 
-    /// Whether this browser holds a session, which unlocks the upload form.
-    pub signed_in: bool,
-
-    /// Devices allowed to upload, listed only for a browser with a session.
-    pub devices: &'a [Device],
+    Visitor,
 }
 
-/// The page that approves a device login.
+pub struct HomePage<'a> {
+    pub viewer: Viewer,
+    pub recent: &'a [(PublicId, PasteRecord)],
+    pub languages: &'a [&'a str],
+}
+
+/// The page that approves device logins and lists the devices.
 pub enum DevicePage<'a> {
     /// The browser has no session yet. Unlocking returns to this page.
     SignIn,
 
-    EnterCode,
+    EnterCode { devices: &'a [Device] },
     Confirm { user_code: &'a UserCode, device: &'a WaitingDevice },
     Unknown,
     Decided { approved: bool },
 }
 
 pub struct PastePage<'a> {
+    pub viewer: Viewer,
     pub id: PasteId,
     pub record: &'a PasteRecord,
     pub index: usize,
@@ -89,21 +96,21 @@ pub fn preview_path(id: PasteId, index: usize) -> String {
 
 pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
     let body = html! {
-        @if page.signed_in {
+        @if page.viewer == Viewer::Owner {
             form method="post" action="/new" enctype="multipart/form-data" class="flex flex-col gap-2" {
-                div class="flex flex-wrap gap-2" {
+                div class="flex flex-col gap-2 sm:flex-row" {
                     input class={ (INPUT) " min-w-0 flex-1" } type="text" name=(field::TITLE) placeholder="title";
                     input class={ (INPUT) " min-w-0 flex-1" } type="text" name=(field::NAME) placeholder="file name, such as main.rs";
                     input class={ (INPUT) " min-w-0 flex-1" } type="text" name=(field::LANGUAGE) list="languages" placeholder="language (detected)";
                 }
                 // The visibility precedes the text and files, as the server requires.
-                div class="flex flex-wrap gap-x-6" {
-                    label class=(MUTED) {
-                        input class="mr-2 accent-green-500" type="checkbox" name=(field::VISIBILITY) value=(Visibility::Public.as_str());
+                div class="flex flex-wrap gap-x-6 gap-y-2" {
+                    label class={ "flex items-start gap-2 " (MUTED) } {
+                        input class="mt-0.5 shrink-0 accent-green-500" type="checkbox" name=(field::VISIBILITY) value=(Visibility::Public.as_str());
                         "public: numbered, listed below, and stored unencrypted"
                     }
-                    label class=(MUTED) {
-                        input class="mr-2 accent-green-500" type="checkbox" name=(field::PREVIEW) value=(LinkPreview::Hidden.as_str());
+                    label class={ "flex items-start gap-2 " (MUTED) } {
+                        input class="mt-0.5 shrink-0 accent-green-500" type="checkbox" name=(field::PREVIEW) value=(LinkPreview::Hidden.as_str());
                         "hide link previews on chat and social sites"
                     }
                 }
@@ -116,35 +123,9 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
                 div class="flex flex-wrap items-center gap-x-6 gap-y-2" {
                     label class=(MUTED) {
                         "files "
-                        input class="text-neutral-400 file:mr-2 file:border file:border-neutral-700 file:bg-neutral-950 file:px-2 file:text-neutral-300" type="file" name=(field::FILE) multiple;
+                        input class="max-w-full text-neutral-400 file:mr-2 file:border file:border-neutral-700 file:bg-neutral-950 file:px-2 file:py-1 file:text-neutral-300 file:hover:border-neutral-500" type="file" name=(field::FILE) multiple;
                     }
-                    button class="border border-green-600 px-3 py-1 text-green-400 hover:bg-green-600 hover:text-black" type="submit" { "paste" }
-                }
-            }
-            form method="post" action="/logout" class="mt-2" {
-                button class=(BUTTON_LINK) type="submit" { "lock this browser" }
-            }
-
-            h2 class="mt-6 mb-2 text-neutral-200" { "devices" }
-            @if page.devices.is_empty() {
-                p class=(MUTED) { "none yet. Run `pastry login` on a machine to add it." }
-            }
-            ul {
-                @for device in page.devices {
-                    li class="flex flex-wrap items-baseline gap-x-4" {
-                        span class="text-neutral-200" { (device.name.as_str()) }
-                        span class=(MUTED) { "added " (time_ago(device.created)) }
-                        span class=(MUTED) {
-                            @match device.last_used {
-                                Some(used) => { "last upload " (time_ago(used)) }
-                                None => { "never used" }
-                            }
-                        }
-                        form method="post" action="/device/revoke" {
-                            input type="hidden" name="id" value=(device.id.get());
-                            button class=(BUTTON_LINK) type="submit" { "revoke" }
-                        }
-                    }
+                    button class=(BUTTON) type="submit" { "paste" }
                 }
             }
         } @else {
@@ -152,21 +133,17 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
             p class={ "mt-2 " (MUTED) } { "Unlocking needs the master token. Viewing a paste needs only its link." }
         }
 
-        pre class={ (PANEL) " mt-6 p-3 " (MUTED) } {
-            "$ cat notes.txt | pastry\n"
-            "$ pastry main.rs README.md screenshot.png\n"
-            "$ pastry --public --title 'build log' build.log"
-        }
-
-        h2 class="mt-6 mb-2 text-neutral-200" { "recent public pastes" }
+        h2 class=(HEADING) { "recent public pastes" }
         @if page.recent.is_empty() {
             p class=(MUTED) { "none yet" }
         }
-        ul {
+        ul class="flex flex-col gap-1" {
             @for (id, record) in page.recent {
-                li class="flex flex-wrap gap-x-4" {
-                    a class=(LINK) href=(view_path(PasteId::Public(*id), 0)) { (id) }
-                    span class="text-neutral-200" { (title_or_first_name(record)) }
+                li class="flex flex-wrap items-baseline gap-x-4" {
+                    a class="group flex min-w-0 gap-x-4 pointer-coarse:py-2" href=(view_path(PasteId::Public(*id), 0)) {
+                        span class="shrink-0 text-green-400" { (id) }
+                        span class="min-w-0 wrap-anywhere text-neutral-200 underline decoration-neutral-600 underline-offset-2 group-hover:text-green-400" { (title_or_first_name(record)) }
+                    }
                     span class=(MUTED) { (file_count(record.manifest.files.len())) }
                     span class=(MUTED) { (time_ago(record.created)) }
                 }
@@ -174,7 +151,7 @@ pub fn home(assets: &Assets, page: &HomePage<'_>) -> Html {
         }
     };
 
-    layout(assets, "pastry", html! {}, body)
+    layout(assets, page.viewer, "pastry", html! {}, body)
 }
 
 pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
@@ -193,11 +170,13 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
         div class="mb-3 flex flex-wrap gap-x-4" {
             span class="text-green-400" { (id) }
             @if let Some(title) = &record.manifest.title {
-                span class="text-neutral-100" { (title.as_str()) }
+                span class="min-w-0 wrap-anywhere text-neutral-100" { (title.as_str()) }
             }
             span class=(MUTED) { (time_ago(record.created)) }
             span class=(MUTED) { (if id.is_public() { "public" } else { "private" }) }
-            span class=(MUTED) { (file_count(files.len())) }
+            @if files.len() > 1 {
+                span class=(MUTED) { (file_count(files.len())) }
+            }
         }
 
         @if in_directories {
@@ -212,9 +191,9 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
                 nav class="flex overflow-x-auto" aria-label="files" data-files {
                     @for (index, other) in files.iter().enumerate() {
                         @if index == page.index {
-                            span class="shrink-0 whitespace-nowrap border border-neutral-700 border-t-2 border-t-green-500 border-b-transparent px-3 py-1 text-neutral-100 not-first:border-l-0 focus-visible:-outline-offset-2" aria-current="page" tabindex="-1" { (file_label(other, index)) }
+                            span class="max-w-72 shrink-0 truncate border border-neutral-700 border-t-2 border-t-green-500 border-b-transparent px-3 py-1 text-neutral-100 not-first:border-l-0 focus-visible:-outline-offset-2 pointer-coarse:py-2" title=(file_label(other, index)) aria-current="page" tabindex="-1" { (file_label(other, index)) }
                         } @else {
-                            a class="shrink-0 whitespace-nowrap border border-neutral-700 bg-neutral-800 px-3 py-1 text-neutral-400 not-first:border-l-0 hover:bg-neutral-700 hover:text-neutral-100 focus-visible:-outline-offset-2 aria-busy:animate-pulse aria-busy:border-t-green-500 aria-busy:text-neutral-100" href=(view_path(id, index)) data-bytes=(other.size.bytes()) { (file_label(other, index)) }
+                            a class="max-w-72 shrink-0 truncate border border-neutral-700 bg-neutral-800 px-3 py-1 text-neutral-400 not-first:border-l-0 hover:bg-neutral-700 hover:text-neutral-100 focus-visible:-outline-offset-2 aria-busy:animate-pulse aria-busy:border-t-green-500 aria-busy:text-neutral-100 pointer-coarse:py-2" title=(file_label(other, index)) href=(view_path(id, index)) data-bytes=(other.size.bytes()) { (file_label(other, index)) }
                         }
                     }
                     // Continues the line under the tabs to the right edge.
@@ -225,7 +204,7 @@ pub fn paste(assets: &Assets, page: &PastePage<'_>) -> Html {
         }
     };
 
-    layout(assets, &title, preview_meta(page, &title), body)
+    layout(assets, page.viewer, &title, preview_meta(page, &title), body)
 }
 
 /// The shown file's details, links, and contents.
@@ -235,38 +214,41 @@ fn file_content(page: &PastePage<'_>, file: &FileRecord) -> Html {
     let path = file_path(file, page.index);
 
     html! {
-        div class={ "flex flex-wrap gap-x-4 py-1 " (MUTED) } {
-            span class="text-neutral-200" { (path) }
+        div class={ "flex flex-wrap items-baseline gap-x-4 py-1 " (MUTED) } {
+            span class="min-w-0 wrap-anywhere text-neutral-200" { (path) }
             span { (file_type(file)) }
             span { (file.size) }
             @if let FileView::Code { lines, .. } = page.view {
-                span { (lines) " lines" }
+                span { (lines) (if *lines == 1 { " line" } else { " lines" }) }
             }
-            span class="flex-1" {}
-            @if file.kind() == FileKind::Markdown {
-                @match page.mode {
-                    TextMode::Rendered => {
-                        a class=(LINK) href={ (view_path(id, page.index)) "?view=source" } { "source" }
-                    }
-                    TextMode::Source => {
-                        a class=(LINK) href=(view_path(id, page.index)) { "rendered" }
+            // The links wrap to the next line together.
+            span class="ml-auto flex gap-x-4" {
+                @if file.kind() == FileKind::Markdown {
+                    @match page.mode {
+                        TextMode::Rendered => {
+                            a class=(LINK) href={ (view_path(id, page.index)) "?view=source" } { "source" }
+                        }
+                        TextMode::Source => {
+                            a class=(LINK) href=(view_path(id, page.index)) { "rendered" }
+                        }
                     }
                 }
+                a class=(LINK) href=(raw) { "raw" }
+                a class=(LINK) href={ (raw) "?download" } { "download" }
             }
-            a class=(LINK) href=(raw) { "raw" }
-            a class=(LINK) href={ (raw) "?download" } { "download" }
         }
 
         @match page.view {
             FileView::Code { html, lines } => {
                 div class={ (PANEL) " flex overflow-x-auto leading-5" } {
-                    pre class="select-none border-r border-neutral-700 px-2 text-right text-neutral-600" {
+                    // The line numbers stay in view while long lines scroll.
+                    pre class="sticky left-0 select-none border-r border-neutral-700 bg-neutral-900 p-2 text-right text-neutral-500" {
                         @for number in 1..=*lines {
-                            a id={ "L" (number) } class="hover:text-neutral-300" href={ "#L" (number) } { (number) }
+                            a id={ "L" (number) } class="hover:text-neutral-200" href={ "#L" (number) } { (number) }
                             "\n"
                         }
                     }
-                    pre class="flex-1 px-3" { code { (html) } }
+                    pre class="flex-1 px-3 py-2" { code { (html) } }
                 }
             }
             FileView::Markdown { html, outline } => {
@@ -278,7 +260,7 @@ fn file_content(page: &PastePage<'_>, file: &FileRecord) -> Html {
                 }
             }
             FileView::TooLarge => {
-                p class=(MUTED) { "This file is too large to show here. Use " a class=(LINK) href=(raw) { "raw" } "." }
+                p class={ (PANEL) " px-4 py-3 " (MUTED) } { "This file is too large to show here. Use " a class=(LINK) href=(raw) { "raw" } "." }
             }
             FileView::Image => {
                 img class={ (PANEL) " max-w-full" } src=(raw) alt=(path);
@@ -293,7 +275,7 @@ fn file_content(page: &PastePage<'_>, file: &FileRecord) -> Html {
                 iframe class={ (PANEL) " h-[80vh] w-full" } src=(raw) title=(path) {}
             }
             FileView::Binary => {
-                p class=(MUTED) { "Binary file. Use " a class=(LINK) href={ (raw) "?download" } { "download" } "." }
+                p class={ (PANEL) " px-4 py-3 " (MUTED) } { "Binary file. Use " a class=(LINK) href={ (raw) "?download" } { "download" } "." }
             }
         }
     }
@@ -312,16 +294,16 @@ fn file_tree(id: PasteId, files: &[FileRecord], shown: usize) -> Html {
                 @match row.entry {
                     TreeEntry::Directory(name) => {
                         li class=(indent) {
-                            span class="block truncate border-l-2 border-transparent px-2 text-neutral-500" title=(name) { (name) "/" }
+                            span class="block truncate border-l-2 border-transparent px-2 text-neutral-400 pointer-coarse:py-1" title=(name) { (name) "/" }
                         }
                     }
                     TreeEntry::File(index) => {
                         @let file = &files[index];
                         li class=(indent) {
                             @if index == shown {
-                                span class="block truncate border-l-2 border-green-500 bg-neutral-800 px-2 text-neutral-100 focus-visible:-outline-offset-2" title=(file_path(file, index)) aria-current="page" tabindex="-1" { (file_label(file, index)) }
+                                span class="block truncate border-l-2 border-green-500 bg-neutral-800 px-2 text-neutral-100 focus-visible:-outline-offset-2 pointer-coarse:py-1.5" title=(file_path(file, index)) aria-current="page" tabindex="-1" { (file_label(file, index)) }
                             } @else {
-                                a class="block truncate border-l-2 border-transparent px-2 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100 focus-visible:-outline-offset-2 aria-busy:animate-pulse aria-busy:border-green-500 aria-busy:text-neutral-100" title=(file_path(file, index)) href=(view_path(id, index)) data-bytes=(file.size.bytes()) { (file_label(file, index)) }
+                                a class="block truncate border-l-2 border-transparent px-2 text-neutral-300 hover:bg-neutral-800 hover:text-neutral-100 focus-visible:-outline-offset-2 aria-busy:animate-pulse aria-busy:border-green-500 aria-busy:text-neutral-100 pointer-coarse:py-1.5" title=(file_path(file, index)) href=(view_path(id, index)) data-bytes=(file.size.bytes()) { (file_label(file, index)) }
                             }
                         }
                     }
@@ -332,16 +314,29 @@ fn file_tree(id: PasteId, files: &[FileRecord], shown: usize) -> Html {
 }
 
 pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
+    let viewer = match page {
+        DevicePage::SignIn => Viewer::Visitor,
+        DevicePage::EnterCode { .. } | DevicePage::Confirm { .. } | DevicePage::Unknown | DevicePage::Decided { .. } => Viewer::Owner,
+    };
+
     let body = html! {
-        h2 class="mb-3 text-neutral-200" { "device login" }
+        h2 class="mb-2 text-neutral-200" { "add a device" }
         @match page {
             DevicePage::SignIn => {
                 p class={ "mb-3 " (MUTED) } { "Unlock this browser with the master token to approve a device." }
                 (login_form("/device"))
             }
-            DevicePage::EnterCode => {
-                p class={ "mb-3 " (MUTED) } { "Enter the code that `pastry login` printed." }
+            DevicePage::EnterCode { devices } => {
+                p class={ "mb-3 " (MUTED) } { "Run " code class=(CODE) { "pastry login" } " on a machine and enter the code it prints." }
                 (code_form())
+                (device_list(devices))
+
+                h2 class=(HEADING) { "command line" }
+                pre class={ (PANEL) " max-w-2xl overflow-x-auto p-3 " (MUTED) } {
+                    "$ cat notes.txt | pastry\n"
+                    "$ pastry main.rs README.md screenshot.png\n"
+                    "$ pastry --public --title 'build log' build.log"
+                }
             }
             DevicePage::Confirm { user_code, device } => {
                 p {
@@ -350,17 +345,17 @@ pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
                     " " (time_ago(device.asked)) "."
                 }
                 div class="mt-3 flex gap-4" {
-                    @for (decision, label) in [("approve", "approve"), ("deny", "deny")] {
+                    @for (decision, class) in [("approve", BUTTON), ("deny", "border border-neutral-600 px-3 py-1 hover:border-red-400 hover:text-red-400")] {
                         form method="post" action="/device/decide" {
                             input type="hidden" name="code" value=(user_code.as_str());
                             input type="hidden" name="decision" value=(decision);
-                            button class="border border-neutral-600 px-3 py-1 hover:border-green-500 hover:text-green-400" type="submit" { (label) }
+                            button class=(class) type="submit" { (decision) }
                         }
                     }
                 }
             }
             DevicePage::Unknown => {
-                p class={ "mb-3 " (MUTED) } { "No device is waiting with that code. It may have expired. Run `pastry login` again." }
+                p class="mb-3 text-red-400" { "No device is waiting with that code. It may have expired. Run " code class=(CODE) { "pastry login" } " again." }
                 (code_form())
             }
             DevicePage::Decided { approved } => {
@@ -373,20 +368,50 @@ pub fn device(assets: &Assets, page: &DevicePage<'_>) -> Html {
         }
     };
 
-    layout(assets, "pastry: device login", html! {}, body)
+    layout(assets, viewer, "pastry: devices", html! {}, body)
 }
 
+/// The devices allowed to upload, each with a button that revokes it.
+fn device_list(devices: &[Device]) -> Html {
+    html! {
+        h2 class=(HEADING) { "devices" }
+        @if devices.is_empty() {
+            p class=(MUTED) { "none yet" }
+        }
+        ul class="flex flex-col gap-1" {
+            @for device in devices {
+                li class="flex flex-wrap items-baseline gap-x-4" {
+                    span class="min-w-0 wrap-anywhere text-neutral-200" { (device.name.as_str()) }
+                    span class=(MUTED) { "added " (time_ago(device.created)) }
+                    span class=(MUTED) {
+                        @match device.last_used {
+                            Some(used) => { "last upload " (time_ago(used)) }
+                            None => { "never used" }
+                        }
+                    }
+                    form method="post" action="/device/revoke" {
+                        input type="hidden" name="id" value=(device.id.get());
+                        button class="text-neutral-300 underline decoration-neutral-600 underline-offset-2 hover:text-red-400 pointer-coarse:py-2" type="submit" { "revoke" }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A failed request. Its header is the visitor's, since a request can fail
+/// before the browser's session is checked.
 pub fn error(assets: &Assets, status: StatusCode, message: &str) -> Html {
     let body = html! {
         p class="text-red-400" { (status.as_u16()) " " (status.canonical_reason().unwrap_or("error")) }
         p class="mt-2" { (message) }
-        p class="mt-4" { a class=(LINK) href="/" { "new paste" } }
+        p class="mt-4" { a class=(LINK) href="/" { "front page" } }
     };
 
-    layout(assets, "pastry: error", html! {}, body)
+    layout(assets, Viewer::Visitor, "pastry: error", html! {}, body)
 }
 
-fn layout(assets: &Assets, title: &str, head: Html, body: Html) -> Html {
+fn layout(assets: &Assets, viewer: Viewer, title: &str, head: Html, body: Html) -> Html {
     html! {
         (DOCTYPE)
         html lang="en" class="bg-neutral-900" {
@@ -401,9 +426,15 @@ fn layout(assets: &Assets, title: &str, head: Html, body: Html) -> Html {
             }
             body class="min-h-screen bg-neutral-900 font-mono text-sm text-neutral-300" {
                 div class="px-4 py-3" {
-                    header class="mb-4 flex gap-4 border-b border-neutral-700 pb-2" {
-                        a class="font-bold text-green-400" href="/" { "pastry" }
-                        a class=(LINK) href="/" { "new" }
+                    header class="mb-4 flex items-baseline gap-4 border-b border-neutral-700 pb-2" {
+                        a class="font-bold text-green-400 pointer-coarse:py-2" href="/" { "pastry" }
+                        @if viewer == Viewer::Owner {
+                            a class=(LINK) href="/" { "new" }
+                            a class=(LINK) href="/device" { "devices" }
+                            form method="post" action="/logout" class="ml-auto" {
+                                button class=(LINK) type="submit" title="lock this browser" { "lock" }
+                            }
+                        }
                     }
                     main { (body) }
                 }
@@ -414,20 +445,20 @@ fn layout(assets: &Assets, title: &str, head: Html, body: Html) -> Html {
 
 fn login_form(return_to: &str) -> Html {
     html! {
-        form method="post" action="/login" class="flex flex-wrap gap-2" {
+        form method="post" action="/login" class="flex max-w-lg gap-2" {
             input type="hidden" name="return_to" value=(return_to);
             // A password field lets a password manager fill in the token.
             input class={ (INPUT) " min-w-0 flex-1" } type="password" name="token" placeholder="master token" autocomplete="current-password" required;
-            button class="border border-green-600 px-3 py-1 text-green-400 hover:bg-green-600 hover:text-black" type="submit" { "unlock" }
+            button class=(BUTTON) type="submit" { "unlock" }
         }
     }
 }
 
 fn code_form() -> Html {
     html! {
-        form method="post" action="/device/code" class="flex flex-wrap gap-2" {
-            input class={ (INPUT) " min-w-0 flex-1" } type="text" name="code" placeholder="code from the device, such as BCDF-GHJK" autocomplete="off" autofocus required;
-            button class="border border-neutral-600 px-3 py-1 hover:border-green-500 hover:text-green-400" type="submit" { "continue" }
+        form method="post" action="/device/code" class="flex max-w-lg gap-2" {
+            input class={ (INPUT) " min-w-0 flex-1" } type="text" name="code" placeholder="code, such as BCDF-GHJK" autocomplete="off" autofocus required;
+            button class=(BUTTON) type="submit" { "continue" }
         }
     }
 }
@@ -447,7 +478,7 @@ fn contents(outline: &[Heading]) -> Html {
             ul {
                 @for heading in outline {
                     li class=(INDENT[heading.level as usize - top]) {
-                        a class="block py-0.5 text-neutral-400 hover:text-green-400" href={ "#" (heading.anchor.as_str()) } { (heading.text) }
+                        a class="block py-0.5 text-neutral-300 hover:text-green-400 pointer-coarse:py-1.5" href={ "#" (heading.anchor.as_str()) } { (heading.text) }
                     }
                 }
             }

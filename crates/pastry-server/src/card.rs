@@ -108,7 +108,7 @@ fn card_svg(card: &Card) -> String {
         }
 
         let footer = escape(&cut(&card.footer, columns(20)));
-        let _ = write!(svg, r##"<text x="{MARGIN}" y="598" font-size="20" fill="#737373">{footer}</text>"##);
+        let _ = write!(svg, r##"<text x="{MARGIN}" y="598" font-size="20" fill="#a3a3a3">{footer}</text>"##);
     }
 
     svg.push_str("</svg>");

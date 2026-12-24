@@ -2,15 +2,30 @@
 @source "../src";
 
 @layer base {
+  /* Checkboxes, scroll bars, and other browser controls follow the page. */
+  html {
+    color-scheme: dark;
+  }
+
   ::selection {
     @apply bg-green-700 text-black;
+  }
+
+  button,
+  ::file-selector-button {
+    @apply cursor-pointer;
+  }
+
+  /* Text fields mark focus with their border instead. */
+  :focus-visible {
+    @apply outline-1 outline-offset-2 outline-green-500;
   }
 }
 
 @layer components {
   /* Line number selected through the address fragment. */
   pre a:target {
-    @apply bg-neutral-700 text-green-400;
+    @apply -mx-1 bg-neutral-700 px-1 text-green-400;
   }
 
   /* The shown file while the page of a clicked file link loads. The delay
@@ -24,7 +39,16 @@
   }
 
   .markdown {
-    @apply max-w-none leading-6 text-neutral-300;
+    @apply max-w-none wrap-break-word leading-6 text-neutral-300;
+  }
+
+  /* Keeps lines of prose readable on a wide screen. Code, tables, and images
+     use the full width. */
+  .markdown > p:not(:has(img)),
+  .markdown > ul,
+  .markdown > ol,
+  .markdown > blockquote {
+    @apply max-w-[110ch];
   }
 
   .markdown > :first-child {
@@ -131,15 +155,16 @@
   }
 
   .markdown .diagram-error {
-    @apply text-neutral-500;
+    @apply text-neutral-400;
   }
 
   .markdown blockquote {
     @apply border-l-2 border-neutral-700 pl-3 text-neutral-400;
   }
 
+  /* A block, so that a wide table scrolls instead of widening the page. */
   .markdown table {
-    @apply border-collapse;
+    @apply block w-fit max-w-full border-collapse overflow-x-auto;
   }
 
   .markdown th,
